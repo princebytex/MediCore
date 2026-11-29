@@ -1,0 +1,880 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCore | Upload Documents</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #20384f;
+        --teal: #4b827e;
+        --bg: #f7f9f8;
+        --white: #ffffff;
+        --ink: #243342;
+        --muted: #7b8791;
+        --line: #e7ecea;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .layout {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 232px;
+        background: var(--navy);
+        color: white;
+        padding: 28px 18px;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+
+      .brand {
+        font-size: 22px;
+        font-weight: 700;
+        padding: 0 12px 38px;
+      }
+
+      .brand span {
+        color: #91bcb5;
+      }
+
+      .side-label {
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        color: #9eafbb;
+        padding: 0 12px 13px;
+        text-transform: uppercase;
+      }
+
+      .nav {
+        display: grid;
+        gap: 6px;
+      }
+
+      .nav a {
+        padding: 12px 13px;
+        border-radius: 8px;
+        color: #d5dfe5;
+        font-size: 13px;
+        transition: 0.2s;
+      }
+
+      .nav a:hover,
+      .nav a.active {
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+      }
+
+      .nav a.active {
+        box-shadow: inset 3px 0 #8ab8b0;
+      }
+
+      .side-bottom {
+        margin-top: auto;
+        padding: 20px 12px 0;
+        color: #b7c4cc;
+        font-size: 12px;
+      }
+
+      .side-bottom a {
+        display: block;
+        margin-top: 15px;
+        color: white;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        padding: 30px 38px 42px;
+        max-width: 1500px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 35px;
+      }
+
+      .eyebrow {
+        color: var(--teal);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+
+      .welcome {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #eaf2f0;
+        color: var(--teal);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+
+      .profile small {
+        display: block;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      h1 {
+        font-size: 27px;
+        letter-spacing: -0.8px;
+        margin: 7px 0 8px;
+        color: var(--navy);
+      }
+
+      .subtitle {
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.6;
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: 1.25fr 0.75fr;
+        gap: 20px;
+        margin-top: 28px;
+        align-items: start;
+      }
+
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 24px;
+      }
+
+      .panel h2 {
+        font-size: 16px;
+        color: var(--navy);
+        margin: 0 0 7px;
+      }
+
+      .panel-desc {
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.6;
+        margin: 0 0 22px;
+      }
+
+      .upload-area {
+        border: 1.5px dashed #b8cbc7;
+        border-radius: 12px;
+        padding: 38px 20px;
+        text-align: center;
+        background: #fbfdfc;
+        transition: 0.2s;
+      }
+
+      .upload-area:hover {
+        border-color: var(--teal);
+        background: #f6faf8;
+      }
+
+      .upload-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 50%;
+        background: #eaf2f0;
+        color: var(--teal);
+        display: grid;
+        place-items: center;
+        margin: 0 auto 15px;
+        font-size: 23px;
+      }
+
+      .upload-area h3 {
+        color: var(--navy);
+        font-size: 15px;
+        margin: 0 0 7px;
+      }
+
+      .upload-area p {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0 0 18px;
+      }
+
+      .file-button {
+        display: inline-block;
+        background: var(--navy);
+        color: white;
+        padding: 11px 19px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .file-button:hover {
+        background: #304e68;
+      }
+
+      .camera-button {
+        display: inline-block;
+        margin-left: 7px;
+        background: white;
+        color: var(--teal);
+        border: 1px solid #cbdad6;
+        padding: 10px 17px;
+        border-radius: 7px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .camera-button:hover {
+        background: #f1f7f5;
+      }
+
+      input[type="file"] {
+        display: none;
+      }
+
+      .file-info {
+        margin-top: 17px;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      .preview {
+        display: none;
+        margin-top: 20px;
+        padding: 15px;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        background: #fff;
+      }
+
+      .preview-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 13px;
+      }
+
+      .preview-head strong {
+        color: var(--navy);
+        font-size: 12px;
+      }
+
+      .remove-btn {
+        border: 0;
+        background: none;
+        color: #a65353;
+        font-family: inherit;
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .preview img {
+        display: block;
+        max-width: 100%;
+        max-height: 300px;
+        margin: auto;
+        border-radius: 7px;
+        object-fit: contain;
+      }
+
+      .preview iframe {
+        width: 100%;
+        height: 300px;
+        border: 0;
+        border-radius: 7px;
+      }
+
+      .file-name {
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 12px;
+        word-break: break-all;
+      }
+
+      .field {
+        margin-top: 20px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 8px;
+      }
+
+      .field select,
+      .field input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        background: white;
+        color: var(--ink);
+        font-family: inherit;
+        font-size: 12px;
+        outline: none;
+      }
+
+      .field select:focus,
+      .field input:focus {
+        border-color: var(--teal);
+      }
+
+      .upload-submit {
+        width: 100%;
+        margin-top: 23px;
+        padding: 13px;
+        border: 0;
+        border-radius: 7px;
+        background: var(--navy);
+        color: white;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .upload-submit:hover {
+        background: #304e68;
+      }
+
+      .info-panel {
+        margin-top: 20px;
+        background: #f0f5f3;
+        border: 1px solid #e1ebe7;
+        border-radius: 11px;
+        padding: 18px;
+      }
+
+      .info-panel h3 {
+        font-size: 13px;
+        color: var(--navy);
+        margin: 0 0 10px;
+      }
+
+      .info-panel p {
+        font-size: 11px;
+        color: #637b76;
+        line-height: 1.7;
+        margin: 0;
+      }
+
+      .tips {
+        display: grid;
+        gap: 13px;
+        margin-top: 20px;
+      }
+
+      .tip {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+
+      .tip-dot {
+        width: 7px;
+        height: 7px;
+        background: var(--teal);
+        border-radius: 50%;
+        margin-top: 5px;
+        flex-shrink: 0;
+      }
+
+      .tip strong {
+        display: block;
+        font-size: 12px;
+        color: var(--navy);
+        margin-bottom: 4px;
+      }
+
+      .tip small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .notice {
+        margin-top: 22px;
+        padding: 13px 15px;
+        border-radius: 9px;
+        background: #f0f5f3;
+        color: #58746f;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 950px) {
+        .sidebar {
+          width: 200px;
+        }
+
+        .main {
+          padding: 25px;
+        }
+
+        .content-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .layout {
+          display: block;
+        }
+
+        .sidebar {
+          width: 100%;
+          padding: 17px;
+        }
+
+        .brand {
+          padding: 0 8px 17px;
+        }
+
+        .side-label,
+        .side-bottom {
+          display: none;
+        }
+
+        .nav {
+          display: flex;
+          overflow-x: auto;
+        }
+
+        .nav a {
+          white-space: nowrap;
+        }
+
+        .main {
+          padding: 22px 16px;
+        }
+
+        .profile-name {
+          display: none;
+        }
+
+        .panel {
+          padding: 18px;
+        }
+
+        .camera-button {
+          margin: 9px 0 0;
+        }
+      }
+
+      .my-docs { margin: 18px 0; }
+      .doc-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 0;
+        border-bottom: 1px solid var(--line);
+        font-size: 12px;
+      }
+      .doc-item:last-child { border-bottom: 0; }
+      .doc-item strong { display: block; color: var(--navy); word-break: break-all; }
+      .doc-item small { color: var(--muted); font-size: 11px; }
+      .doc-item button {
+        background: none;
+        border: 0;
+        color: var(--teal);
+        font: inherit;
+        font-weight: 600;
+        font-size: 12px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+      .doc-empty { color: var(--muted); font-size: 12px; }
+      @media (max-width: 420px) {
+        .main { padding: 20px 14px 32px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      
+      <aside class="sidebar">
+        <a href="index.html" class="brand">Medi<span>Core</span></a>
+        <div class="side-label">Patient Workspace</div>
+        <nav class="nav">
+          <a href="patient-dashboard.html">Dashboard</a>
+          <a href="patient-appointments.html">Appointments</a>
+          <a href="patient-medical-history.html">Medical History</a>
+          <a href="patient-prescriptions.html">Prescriptions</a>
+          <a href="patient-upload-documents.html" class="active"
+            >Upload Documents</a
+          >
+        </nav>
+        <div class="side-bottom">
+          MediCore HMS
+          <a href="login.html">↗ Log out</a>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Patient Portal</div>
+            <div class="welcome">Keep your medical documents organized</div>
+          </div>
+          <div class="profile">
+            <div class="avatar">A</div>
+            <div class="profile-name">
+              <strong>Ahsanul Alam</strong>
+              <small>Patient Account</small>
+            </div>
+          </div>
+        </header>
+        <section>
+          <h1>Upload Medical Documents</h1>
+          <p class="subtitle">
+            Upload and organize your prescriptions, medical reports and other
+            health documents.
+          </p>
+        </section>
+        <div class="content-grid">
+          
+          <section class="panel">
+            <h2>Add a Document</h2>
+            <p class="panel-desc">
+              Select a document from your device or take a picture using your
+              camera.
+            </p>
+            <div class="upload-area">
+              <div class="upload-icon">↑</div>
+              <h3>Choose a file to upload</h3>
+              <p>Supported formats: JPG, PNG and PDF</p>
+              <label for="documentFile" class="file-button">
+                Browse Files
+              </label>
+              <label for="cameraFile" class="camera-button">
+                Take a Photo
+              </label>
+              <input
+                type="file"
+                id="documentFile"
+                accept="image/jpeg,image/png,application/pdf"
+              />
+              <input
+                type="file"
+                id="cameraFile"
+                accept="image/*"
+                capture="environment"
+              />
+              <div class="file-info">Maximum file size: 5 MB</div>
+            </div>
+            <div class="preview" id="preview">
+              <div class="preview-head">
+                <strong>Document Preview</strong>
+                <button class="remove-btn" type="button" id="removeFile">
+                  Remove file ✕
+                </button>
+              </div>
+              <div id="previewContent"></div>
+              <div class="file-name" id="fileName"></div>
+            </div>
+            <div class="field">
+              <label for="documentType">Document Category</label>
+              <select id="documentType">
+                <option value="">Select document type</option>
+                <option>Prescription</option>
+                <option>Medical Report</option>
+                <option>Test Result</option>
+                <option>Other Medical Document</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="documentDate">Document Date</label>
+              <input type="date" id="documentDate" />
+            </div>
+            <button class="upload-submit" type="button" id="uploadBtn">
+              Upload Document
+            </button>
+          </section>
+          <aside>
+            <section class="panel">
+              <h2>Document Guidelines</h2>
+              <p class="panel-desc">
+                Follow these simple steps for a clear and readable document.
+              </p>
+              <div class="tips">
+                <div class="tip">
+                  <div class="tip-dot"></div>
+                  <div>
+                    <strong>Clear Images</strong>
+                    <small
+                      >Make sure the document text is readable and properly
+                      visible.</small
+                    >
+                  </div>
+                </div>
+                <div class="tip">
+                  <div class="tip-dot"></div>
+                  <div>
+                    <strong>Supported Formats</strong>
+                    <small>Upload documents in JPG, PNG or PDF format.</small>
+                  </div>
+                </div>
+                <div class="tip">
+                  <div class="tip-dot"></div>
+                  <div>
+                    <strong>Correct Category</strong>
+                    <small
+                      >Select the appropriate category for each document.</small
+                    >
+                  </div>
+                </div>
+                <div class="tip">
+                  <div class="tip-dot"></div>
+                  <div>
+                    <strong>Check Before Uploading</strong>
+                    <small
+                      >Preview your selected file before submitting it.</small
+                    >
+                  </div>
+                </div>
+              </div>
+            </section>
+            <section class="panel my-docs">
+              <h2>My Documents</h2>
+              <p class="panel-desc">Files you have uploaded.</p>
+              <div id="docList"><p class="doc-empty">Loading...</p></div>
+            </section>
+            <div class="info-panel">
+              <h3>Why Upload Medical Documents?</h3>
+              <p>
+                Keeping medical documents organized can help patients maintain a
+                convenient personal record of their healthcare information.
+              </p>
+            </div>
+          </aside>
+        </div>
+        <div class="notice">
+          Uploaded files are stored securely in your MediCore account and can
+          only be opened by you.
+        </div>
+      </main>
+    </div>
+    <script src="common.js"></script>
+    <script>
+      const documentFile = document.getElementById("documentFile");
+      const cameraFile = document.getElementById("cameraFile");
+      const preview = document.getElementById("preview");
+      const previewContent = document.getElementById("previewContent");
+      const fileName = document.getElementById("fileName");
+      const removeFile = document.getElementById("removeFile");
+      const uploadBtn = document.getElementById("uploadBtn");
+
+      let selectedFile = null;
+      let previewURL = null;
+
+      function showPreview(file) {
+        if (!file) return;
+
+        const allowedTypes = ["image/jpeg", "image/png", "application/pdf"];
+
+        if (!allowedTypes.includes(file.type)) {
+          alert("Please select a JPG, PNG or PDF file.");
+          return;
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+          alert("File size must not exceed 5 MB.");
+          return;
+        }
+
+        selectedFile = file;
+
+        if (previewURL) {
+          URL.revokeObjectURL(previewURL);
+        }
+
+        previewURL = URL.createObjectURL(file);
+        previewContent.innerHTML = "";
+
+        if (file.type.startsWith("image/")) {
+          const img = document.createElement("img");
+          img.src = previewURL;
+          img.alt = "Selected medical document";
+          previewContent.appendChild(img);
+        } else {
+          const iframe = document.createElement("iframe");
+          iframe.src = previewURL;
+          iframe.title = "PDF document preview";
+          previewContent.appendChild(iframe);
+        }
+
+        fileName.textContent = file.name;
+        preview.style.display = "block";
+      }
+
+      documentFile.addEventListener("change", function () {
+        showPreview(this.files[0]);
+        cameraFile.value = "";
+      });
+
+      cameraFile.addEventListener("change", function () {
+        showPreview(this.files[0]);
+        documentFile.value = "";
+      });
+
+      function clearFile() {
+        selectedFile = null;
+
+        if (previewURL) {
+          URL.revokeObjectURL(previewURL);
+          previewURL = null;
+        }
+
+        documentFile.value = "";
+        cameraFile.value = "";
+        previewContent.innerHTML = "";
+        fileName.textContent = "";
+        preview.style.display = "none";
+      }
+
+      removeFile.addEventListener("click", clearFile);
+
+      uploadBtn.addEventListener("click", async function () {
+        const category = document.getElementById("documentType").value;
+        const date = document.getElementById("documentDate").value;
+
+        if (!selectedFile) {
+          alert("Please select a document first.");
+          return;
+        }
+        if (!category) {
+          alert("Please select a document category.");
+          return;
+        }
+        if (!date) {
+          alert("Please select the document date.");
+          return;
+        }
+
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = "Uploading...";
+        try {
+          const base64 = await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(String(reader.result).split(",")[1]);
+            reader.onerror = () => reject(new Error("Could not read the file."));
+            reader.readAsDataURL(selectedFile);
+          });
+          await MediCore.api("/api/patient/documents", {
+            method: "POST",
+            body: {
+              category: category,
+              document_date: date,
+              file_name: selectedFile.name,
+              file_base64: base64,
+            },
+          });
+          alert("Document uploaded successfully.");
+          clearFile();
+          document.getElementById("documentType").value = "";
+          document.getElementById("documentDate").value = "";
+          loadDocuments();
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          uploadBtn.disabled = false;
+          uploadBtn.textContent = "Upload Document";
+        }
+      });
+
+      async function openDocument(id) {
+        try {
+          const res = await MediCore.api("/api/patient/documents/" + id + "/file", { raw: true });
+          if (!res.ok) throw new Error("Could not open the document.");
+          const blob = await res.blob();
+          window.open(URL.createObjectURL(blob), "_blank");
+        } catch (err) {
+          alert(err.message);
+        }
+      }
+
+      async function loadDocuments() {
+        const box = document.getElementById("docList");
+        try {
+          const data = await MediCore.api("/api/patient/documents");
+          box.replaceChildren();
+          if (!data.documents.length) {
+            const p = document.createElement("p");
+            p.className = "doc-empty";
+            p.textContent = "No documents uploaded yet.";
+            box.appendChild(p);
+            return;
+          }
+          data.documents.forEach((d) => {
+            const row = document.createElement("div");
+            row.className = "doc-item";
+            const info = document.createElement("div");
+            const name = document.createElement("strong");
+            name.textContent = d.file_name;
+            const meta = document.createElement("small");
+            meta.textContent = d.category + " · " + MediCore.fmtDate(d.document_date);
+            info.append(name, meta);
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.textContent = "View";
+            btn.addEventListener("click", () => openDocument(d.id));
+            row.append(info, btn);
+            box.appendChild(row);
+          });
+        } catch (err) {
+          box.textContent = err.message;
+        }
+      }
+
+      const { user } = MediCore.requireRole("patient");
+      MediCore.fillProfile(user.first_name + " " + (user.last_name || ""));
+      loadDocuments();
+    </script>
+  </body>
+</html>

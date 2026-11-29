@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCore | Admin Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #fafbf9;
+        color: #344456;
+      }
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 225px;
+        background: #20384f;
+        padding: 30px 18px;
+        display: flex;
+        flex-direction: column;
+      }
+      .logo {
+        font-size: 23px;
+        font-weight: 700;
+        color: white;
+        text-decoration: none;
+        padding: 0 10px;
+        margin-bottom: 48px;
+      }
+      .logo span {
+        color: #77aaa3;
+      }
+      .menu-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        color: #91a3b4;
+        padding: 0 12px;
+        margin-bottom: 13px;
+      }
+      .nav a {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        text-decoration: none;
+        color: #c3ced8;
+        font-size: 13px;
+        padding: 12px;
+        margin: 4px 0;
+        border-radius: 7px;
+      }
+      .nav a:hover,
+      .nav a.active {
+        background: #304d65;
+        color: white;
+      }
+      .nav a.active {
+        border-left: 3px solid #77aaa3;
+        padding-left: 9px;
+      }
+      .dot {
+        height: 7px;
+        width: 7px;
+        border: 1.5px solid currentColor;
+        border-radius: 2px;
+      }
+      .logout {
+        margin-top: auto;
+        border-top: 1px solid #3a5267;
+        padding-top: 14px;
+      }
+      .logout a {
+        color: #c3ced8;
+        text-decoration: none;
+        font-size: 13px;
+        padding: 10px 12px;
+        display: block;
+      }
+      .main {
+        margin-left: 225px;
+        padding: 38px 42px;
+        max-width: 1550px;
+      }
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #e8edf0;
+        margin-bottom: 30px;
+      }
+      h1 {
+        font-size: 24px;
+        color: #20384f;
+      }
+      .subtitle {
+        font-size: 12px;
+        color: #8794a1;
+        margin-top: 6px;
+      }
+      .admin-tag {
+        background: white;
+        border: 1px solid #e8edf0;
+        border-radius: 7px;
+        padding: 10px 15px;
+        color: #526779;
+        font-size: 12px;
+      }
+      .welcome {
+        margin-bottom: 27px;
+      }
+      .welcome h2 {
+        font-size: 18px;
+        color: #30475b;
+        font-weight: 600;
+      }
+      .welcome p {
+        font-size: 12px;
+        color: #8794a1;
+        margin-top: 7px;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        background: white;
+        border: 1px solid #e9eef1;
+        border-radius: 9px;
+        margin-bottom: 28px;
+      }
+      .stat {
+        padding: 22px;
+        border-right: 1px solid #e9eef1;
+      }
+      .stat:last-child {
+        border: 0;
+      }
+      .stat-label {
+        font-size: 12px;
+        color: #8794a1;
+        margin-bottom: 12px;
+      }
+      .stat-value {
+        font-size: 27px;
+        font-weight: 700;
+        color: #20384f;
+      }
+      .panel {
+        background: white;
+        border: 1px solid #e9eef1;
+        border-radius: 9px;
+        padding: 24px;
+      }
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+      }
+      .panel-head h2 {
+        font-size: 15px;
+        color: #20384f;
+      }
+      .count {
+        font-size: 11px;
+        color: #8794a1;
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 550px;
+      }
+      th {
+        text-align: left;
+        background: #f7f9fa;
+        color: #82909d;
+        font-size: 10px;
+        padding: 13px 14px;
+      }
+      td {
+        padding: 16px 14px;
+        font-size: 12px;
+        color: #526273;
+        border-bottom: 1px solid #edf1f3;
+      }
+      tr:last-child td {
+        border-bottom: 0;
+      }
+      .link {
+        color: #4b827e;
+        text-decoration: none;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .note {
+        font-size: 11px;
+        color: #8794a1;
+        margin-top: 16px;
+        line-height: 1.6;
+      }
+      .message {
+        font-size: 12px;
+        color: #8794a1;
+        margin: 15px 0;
+      }
+      @media (max-width: 950px) {
+        .main {
+          padding: 28px 22px;
+        }
+        .stats {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .stat:nth-child(2) {
+          border-right: 0;
+        }
+        .stat:nth-child(-n + 2) {
+          border-bottom: 1px solid #e9eef1;
+        }
+      }
+      @media (max-width: 650px) {
+        .sidebar {
+          position: static;
+          width: 100%;
+          padding: 17px;
+        }
+        .logo {
+          margin-bottom: 17px;
+        }
+        .menu-label {
+          display: none;
+        }
+        .nav {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px;
+        }
+        .nav a {
+          font-size: 11px;
+          padding: 9px;
+          margin: 0;
+        }
+        .logout {
+          margin-top: 12px;
+        }
+        .main {
+          margin: 0;
+          padding: 24px 15px;
+        }
+        .topbar {
+          align-items: flex-start;
+        }
+        h1 {
+          font-size: 21px;
+        }
+        .admin-tag {
+          font-size: 10px;
+          padding: 9px;
+        }
+        .stat {
+          padding: 17px;
+        }
+        .stat-value {
+          font-size: 23px;
+        }
+        .panel {
+          padding: 16px;
+        }
+      }
+
+      /* ---- tablet sidebar fit ---- */
+      @media (min-width: 651px) and (max-width: 900px) {
+        .sidebar { width: 195px; padding: 26px 14px; }
+        .main { margin-left: 195px; padding: 28px 20px; }
+      }
+      @media (max-width: 420px) {
+        .main { padding: 20px 12px; }
+        .search { width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+    <aside class="sidebar">
+      <a href="admin-dashboard.html" class="logo">Medi<span>Core</span></a>
+      <p class="menu-label">MAIN MENU</p>
+      <nav class="nav">
+        <a href="admin-dashboard.html" class="active"
+          ><span class="dot"></span>Dashboard</a
+        >
+        <a href="admin-patients.html"><span class="dot"></span>Patients</a>
+        <a href="admin-doctors.html"><span class="dot"></span>Doctors</a>
+        <a href="admin-appointments.html"
+          ><span class="dot"></span>Appointments</a
+        >
+      </nav>
+      <div class="logout"><a href="#" id="logoutLink">← Logout</a></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Dashboard</h1>
+          <p class="subtitle">Administrator overview</p>
+        </div>
+        <div class="admin-tag" id="adminTag">Administrator</div>
+      </header>
+
+      <section class="welcome">
+        <h2 id="welcomeName">Welcome, Administrator</h2>
+        <p>A quick overview of the MediCore hospital management system.</p>
+      </section>
+
+      <section class="stats">
+        <div class="stat">
+          <p class="stat-label">Total Patients</p>
+          <div class="stat-value" id="patientCount">—</div>
+        </div>
+        <div class="stat">
+          <p class="stat-label">Total Doctors</p>
+          <div class="stat-value" id="doctorCount">—</div>
+        </div>
+        <div class="stat">
+          <p class="stat-label">Appointments</p>
+          <div class="stat-value" id="appointmentCount">—</div>
+        </div>
+        <div class="stat">
+          <p class="stat-label">Pending Requests</p>
+          <div class="stat-value" id="pendingCount">—</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>System Overview</h2>
+          <span class="count">Live database records</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>SECTION</th>
+                <th>RECORDS</th>
+                <th>DETAILS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Patient Management</strong></td>
+                <td id="patientSummary">Loading...</td>
+                <td>
+                  <a class="link" href="admin-patients.html">View patients →</a>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Doctor Directory</strong></td>
+                <td id="doctorSummary">Loading...</td>
+                <td>
+                  <a class="link" href="admin-doctors.html">View doctors →</a>
+                </td>
+              </tr>
+              <tr>
+                <td><strong>Appointment Management</strong></td>
+                <td id="appointmentSummary">Loading...</td>
+                <td>
+                  <a class="link" href="admin-appointments.html"
+                    >View appointments →</a
+                  >
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="message" id="dashboardMessage"></p>
+        <p class="note">
+          Statistics are loaded directly from the MediCore database.
+        </p>
+      </section>
+    </main>
+
+    <script src="common.js"></script>
+    <script>
+      const API = window.MEDICORE_API;
+
+      const userData =
+        localStorage.getItem("medicore_user") ||
+        sessionStorage.getItem("medicore_user");
+      const token =
+        localStorage.getItem("medicore_token") ||
+        sessionStorage.getItem("medicore_token");
+
+      if (!userData || !token) {
+        window.location.replace("login.html");
+        throw new Error("Authentication required.");
+      }
+
+      let currentUser;
+      try {
+        currentUser = JSON.parse(userData);
+      } catch {
+        localStorage.removeItem("medicore_user");
+        localStorage.removeItem("medicore_token");
+        sessionStorage.removeItem("medicore_user");
+        sessionStorage.removeItem("medicore_token");
+        window.location.replace("login.html");
+        throw new Error("Invalid session.");
+      }
+
+      if (currentUser.role !== "admin") {
+        alert("Access denied. Administrator account required.");
+        window.location.replace("login.html");
+        throw new Error("Admin access required.");
+      }
+
+      const fullName =
+        `${currentUser.first_name || ""} ${currentUser.last_name || ""}`.trim();
+      document.getElementById("welcomeName").textContent =
+        `Welcome, ${fullName || "Administrator"}`;
+      document.getElementById("adminTag").textContent =
+        fullName || "Administrator";
+
+      async function apiGet(path) {
+        const response = await fetch(API + path, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        const data = await response.json();
+        if (!response.ok)
+          throw new Error(data.message || "Could not load dashboard data.");
+        return data;
+      }
+
+      async function loadDashboard() {
+        const message = document.getElementById("dashboardMessage");
+        try {
+          const [patients, doctors, appointments] = await Promise.all([
+            apiGet("/api/admin/patients"),
+            apiGet("/api/doctors"),
+            apiGet("/api/admin/appointments"),
+          ]);
+
+          const patientList = Array.isArray(patients)
+            ? patients
+            : patients.patients || [];
+          const doctorList = Array.isArray(doctors)
+            ? doctors
+            : doctors.doctors || [];
+          const appointmentList = Array.isArray(appointments)
+            ? appointments
+            : appointments.appointments || [];
+
+          const pending = appointmentList.filter(
+            (a) => String(a.status).toLowerCase() === "pending",
+          ).length;
+
+          document.getElementById("patientCount").textContent =
+            patientList.length;
+          document.getElementById("doctorCount").textContent =
+            doctorList.length;
+          document.getElementById("appointmentCount").textContent =
+            appointmentList.length;
+          document.getElementById("pendingCount").textContent = pending;
+
+          document.getElementById("patientSummary").textContent =
+            `${patientList.length} Patients`;
+          document.getElementById("doctorSummary").textContent =
+            `${doctorList.length} Doctors`;
+          document.getElementById("appointmentSummary").textContent =
+            `${appointmentList.length} Appointments`;
+          message.textContent = "";
+        } catch (error) {
+          message.textContent =
+            error.message + " Check that the backend server is running.";
+        }
+      }
+
+      document.getElementById("logoutLink").addEventListener("click", (e) => {
+        e.preventDefault();
+        ["medicore_user", "medicore_token"].forEach((key) => {
+          localStorage.removeItem(key);
+          sessionStorage.removeItem(key);
+        });
+        window.location.replace("login.html");
+      });
+
+      loadDashboard();
+    </script>
+  </body>
+</html>

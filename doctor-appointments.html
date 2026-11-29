@@ -1,0 +1,639 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCore | Doctor Appointments</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #20384f;
+        --teal: #4b827e;
+        --bg: #f7f9f8;
+        --white: #ffffff;
+        --ink: #243342;
+        --muted: #7b8791;
+        --line: #e7ecea;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      button {
+        font-family: inherit;
+      }
+
+      .layout {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 232px;
+        background: var(--navy);
+        color: white;
+        padding: 28px 18px;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+
+      .brand {
+        font-size: 22px;
+        font-weight: 700;
+        padding: 0 12px 38px;
+      }
+
+      .brand span {
+        color: #91bcb5;
+      }
+
+      .side-label {
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        color: #9eafbb;
+        padding: 0 12px 13px;
+        text-transform: uppercase;
+      }
+
+      .nav {
+        display: grid;
+        gap: 6px;
+      }
+
+      .nav a {
+        padding: 12px 13px;
+        border-radius: 8px;
+        color: #d5dfe5;
+        font-size: 13px;
+        transition: 0.2s;
+      }
+
+      .nav a:hover,
+      .nav a.active {
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+      }
+
+      .nav a.active {
+        box-shadow: inset 3px 0 #8ab8b0;
+      }
+
+      .side-bottom {
+        margin-top: auto;
+        padding: 20px 12px 0;
+        color: #b7c4cc;
+        font-size: 12px;
+      }
+
+      .side-bottom a {
+        display: block;
+        margin-top: 15px;
+        color: white;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        padding: 30px 38px 42px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 35px;
+      }
+
+      .eyebrow {
+        color: var(--teal);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+
+      .welcome {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #eaf2f0;
+        color: var(--teal);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+
+      .profile small {
+        display: block;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      h1 {
+        font-size: 27px;
+        letter-spacing: -0.8px;
+        margin: 7px 0 8px;
+        color: var(--navy);
+      }
+
+      .subtitle {
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.6;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px;
+        margin: 27px 0;
+      }
+
+      .stat {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 19px;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .stat-value {
+        font-size: 27px;
+        font-weight: 700;
+        color: var(--navy);
+        margin-top: 9px;
+      }
+
+      .stat-note {
+        font-size: 11px;
+        color: var(--teal);
+        margin-top: 5px;
+      }
+
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 23px;
+      }
+
+      .panel-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        margin-bottom: 20px;
+      }
+
+      .panel h2 {
+        font-size: 16px;
+        color: var(--navy);
+        margin: 0;
+      }
+
+      .panel-desc {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 6px 0 0;
+      }
+
+      .search {
+        width: 230px;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 7px;
+        outline: none;
+        font-family: inherit;
+        font-size: 12px;
+      }
+
+      .search:focus {
+        border-color: var(--teal);
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        min-width: 850px;
+        border-collapse: collapse;
+      }
+
+      th {
+        text-align: left;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 13px 10px;
+        border-bottom: 1px solid var(--line);
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 15px 10px;
+        border-bottom: 1px solid #f0f2f1;
+        font-size: 12px;
+        vertical-align: middle;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .patient-name {
+        color: var(--navy);
+        font-weight: 600;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .pending {
+        background: #fff5e6;
+        color: #a46b1d;
+      }
+
+      .approved {
+        background: #eaf4ef;
+        color: #36765c;
+      }
+
+      .rejected {
+        background: #faeeee;
+        color: #a65353;
+      }
+
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .approve-btn,
+      .reject-btn {
+        border: none;
+        padding: 8px 11px;
+        border-radius: 6px;
+        font-size: 10px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s;
+        white-space: nowrap;
+      }
+
+      .approve-btn {
+        background: #eaf4ef;
+        color: #36765c;
+      }
+
+      .approve-btn:hover {
+        background: #d8ebe0;
+      }
+
+      .reject-btn {
+        background: #faeeee;
+        color: #a65353;
+      }
+
+      .reject-btn:hover {
+        background: #f3dddd;
+      }
+
+      .no-action {
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .empty-row {
+        text-align: center;
+        color: var(--muted);
+        padding: 25px;
+      }
+
+      .notice {
+        margin-top: 20px;
+        padding: 13px 15px;
+        border-radius: 9px;
+        background: #f0f5f3;
+        color: #58746f;
+        font-size: 11px;
+        line-height: 1.6;
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          width: 200px;
+        }
+
+        .main {
+          padding: 25px;
+        }
+
+        .cards {
+          grid-template-columns: repeat(3, 1fr);
+        }
+      }
+
+      @media (max-width: 640px) {
+        .layout {
+          display: block;
+        }
+
+        .sidebar {
+          width: 100%;
+          padding: 17px;
+        }
+
+        .brand {
+          padding: 0 8px 17px;
+        }
+
+        .side-label,
+        .side-bottom {
+          display: none;
+        }
+
+        .nav {
+          display: flex;
+          overflow-x: auto;
+        }
+
+        .nav a {
+          white-space: nowrap;
+        }
+
+        .main {
+          padding: 22px 16px;
+        }
+
+        .profile-name {
+          display: none;
+        }
+
+        .cards {
+          gap: 9px;
+        }
+
+        .stat {
+          padding: 13px;
+        }
+
+        .stat-value {
+          font-size: 23px;
+        }
+
+        .panel {
+          padding: 16px;
+        }
+
+        .panel-head {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .search {
+          width: 100%;
+        }
+      }
+
+      /* ---- extra responsive + status rules ---- */
+      .rescheduled { background: #eef3fb; color: #3f5f94; }
+      .status.rescheduled { background: #eef3fb; color: #3f5f94; }
+      .tr-empty { color: var(--muted); }
+      @media (max-width: 640px) {
+        h1 { font-size: 23px; }
+        .topbar { gap: 10px; margin-bottom: 24px; }
+        .panel { padding: 16px; }
+        .actions { flex-wrap: wrap; }
+      }
+      @media (max-width: 420px) {
+        .main { padding: 20px 14px 32px; }
+        .cards { grid-template-columns: 1fr !important; }
+        .nav a { padding: 10px 11px; font-size: 12px; }
+        .brand { font-size: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      
+      <aside class="sidebar">
+        <a href="index.html" class="brand">Medi<span>Core</span></a>
+        <div class="side-label">Doctor Workspace</div>
+        <nav class="nav">
+          <a href="doctor-dashboard.html">Dashboard</a>
+          <a href="doctor-appointments.html" class="active">Appointments</a>
+          <a href="doctor-create-prescription.html">Create Prescription</a>
+        </nav>
+        <div class="side-bottom">
+          MediCore HMS
+          <a href="login.html">↗ Log out</a>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Doctor Portal</div>
+            <div class="welcome">Review and manage patient requests</div>
+          </div>
+          <div class="profile">
+            <div class="avatar">D</div>
+            <div class="profile-name">
+              <strong>Doctor</strong>
+              <small>Doctor Account</small>
+            </div>
+          </div>
+        </header>
+        <section>
+          <h1>Appointment Requests</h1>
+          <p class="subtitle">
+            Review patient appointment requests and update their status.
+          </p>
+        </section>
+        <section class="cards">
+          <div class="stat">
+            <div class="stat-label">Total Requests</div>
+            <div class="stat-value" id="totalCount">—</div>
+            <div class="stat-note">All appointment records</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Pending Requests</div>
+            <div class="stat-value" id="pendingCount">—</div>
+            <div class="stat-note">Awaiting your decision</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Approved Requests</div>
+            <div class="stat-value" id="approvedCount">—</div>
+            <div class="stat-note">Accepted appointments</div>
+          </div>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <div>
+              <h2>Patient Requests</h2>
+              <p class="panel-desc">
+                Review requests and approve or reject pending appointments.
+              </p>
+            </div>
+            <input
+              type="search"
+              class="search"
+              id="searchInput"
+              placeholder="Search patient or appointment..."
+            />
+          </div>
+          <div class="table-wrap">
+            <table id="appointmentTable">
+              <thead>
+                <tr>
+                  <th>Appointment ID</th>
+                  <th>Patient</th>
+                  <th>Requested Date</th>
+                  <th>Department</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td colspan="6">Loading requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <div class="notice">
+          Appointment requests are loaded from the MediCore database. Approving
+          or rejecting a request is saved immediately.
+        </div>
+      </main>
+    </div>
+    <script src="common.js"></script>
+    <script>
+      MediCore.requireRole("doctor");
+      const tbody = document.querySelector("#appointmentTable tbody");
+
+      function updateCounts(list) {
+        const count = (s) => list.filter((a) => a.status === s).length;
+        document.getElementById("totalCount").textContent = String(list.length).padStart(2, "0");
+        document.getElementById("pendingCount").textContent = String(count("Pending")).padStart(2, "0");
+        document.getElementById("approvedCount").textContent = String(count("Approved")).padStart(2, "0");
+      }
+
+      async function updateStatus(a, newStatus, button) {
+        const ok = confirm(
+          "Are you sure you want to " + newStatus.toLowerCase() + " the appointment for " +
+            a.patient_name.trim() + " (" + MediCore.aptId(a.id) + ")?"
+        );
+        if (!ok) return;
+        button.disabled = true;
+        try {
+          await MediCore.api("/api/doctor/appointments/" + a.id + "/status", {
+            method: "PUT",
+            body: { status: newStatus },
+          });
+          await load();
+        } catch (e) {
+          alert(e.message);
+          button.disabled = false;
+        }
+      }
+
+      function actionCell(a) {
+        if (a.status !== "Pending") {
+          const span = document.createElement("span");
+          span.className = "no-action";
+          span.textContent = "Already reviewed";
+          return span;
+        }
+        const wrap = document.createElement("div");
+        wrap.className = "actions";
+        [["Approved", "approve-btn", "Approve"], ["Rejected", "reject-btn", "Reject"]].forEach(([st, cls, label]) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = cls;
+          b.textContent = label;
+          b.addEventListener("click", () => updateStatus(a, st, b));
+          wrap.appendChild(b);
+        });
+        return wrap;
+      }
+
+      async function load() {
+        try {
+          const data = await MediCore.api("/api/doctor/appointments");
+          MediCore.fillProfile(data.doctor.name);
+          updateCounts(data.appointments);
+          if (!data.appointments.length) {
+            MediCore.messageRow(tbody, 6, "No appointment requests yet.");
+            return;
+          }
+          tbody.replaceChildren();
+          data.appointments.forEach((a) => {
+            const row = MediCore.tr([
+              MediCore.aptId(a.id),
+              a.patient_name.trim(),
+              MediCore.fmtDate(a.appointment_date) + " · " + a.appointment_time,
+              a.doctor_speciality,
+              MediCore.statusBadge(a.status),
+              actionCell(a),
+            ]);
+            row.cells[1].className = "patient-name";
+            tbody.appendChild(row);
+          });
+        } catch (e) {
+          MediCore.messageRow(tbody, 6, e.message);
+        }
+      }
+
+      document.getElementById("searchInput").addEventListener("input", function () {
+        const query = this.value.toLowerCase();
+        document.querySelectorAll("#appointmentTable tbody tr").forEach(function (row) {
+          row.style.display = row.textContent.toLowerCase().includes(query) ? "" : "none";
+        });
+      });
+
+      load();
+    </script>
+  </body>
+</html>

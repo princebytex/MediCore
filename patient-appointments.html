@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCore | My Appointments</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #20384f;
+        --teal: #4b827e;
+        --bg: #f7f9f8;
+        --muted: #7b8791;
+        --line: #e7ecea;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: #243342;
+        font-family: "DM Sans", sans-serif;
+        font-size: 14px;
+      }
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+      .layout {
+        display: flex;
+        min-height: 100vh;
+      }
+      .sidebar {
+        width: 232px;
+        background: var(--navy);
+        color: #fff;
+        padding: 28px 18px;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+      .brand {
+        font-size: 22px;
+        font-weight: 700;
+        padding: 0 12px 38px;
+      }
+      .brand span {
+        color: #91bcb5;
+      }
+      .side-label {
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        color: #9eafbb;
+        padding: 0 12px 13px;
+        text-transform: uppercase;
+      }
+      .nav {
+        display: grid;
+        gap: 6px;
+      }
+      .nav a {
+        padding: 12px 13px;
+        border-radius: 8px;
+        color: #d5dfe5;
+        font-size: 13px;
+      }
+      .nav a:hover,
+      .nav a.active {
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+      }
+      .nav a.active {
+        box-shadow: inset 3px 0 #8ab8b0;
+      }
+      .side-bottom {
+        margin-top: auto;
+        padding: 20px 12px 0;
+        color: #b7c4cc;
+        font-size: 12px;
+      }
+      .side-bottom a {
+        display: block;
+        margin-top: 15px;
+        color: #fff;
+      }
+      .main {
+        flex: 1;
+        min-width: 0;
+        padding: 30px 38px 42px;
+      }
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 34px;
+      }
+      .eyebrow {
+        color: var(--teal);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+      .welcome {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #eaf2f0;
+        color: var(--teal);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+      .profile small {
+        display: block;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+      h1 {
+        font-size: 27px;
+        letter-spacing: -0.8px;
+        margin: 7px 0 8px;
+        color: var(--navy);
+      }
+      .subtitle {
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.6;
+      }
+      .panel {
+        background: #fff;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 22px;
+        margin-top: 25px;
+      }
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 18px;
+      }
+      .panel h2 {
+        font-size: 16px;
+        color: var(--navy);
+        margin: 0;
+      }
+      .search {
+        max-width: 280px;
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #dfe6e3;
+        border-radius: 8px;
+        font: inherit;
+        font-size: 12px;
+        outline: none;
+      }
+      .search:focus {
+        border-color: var(--teal);
+      }
+      .table-wrap {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 650px;
+      }
+      th {
+        text-align: left;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+      td {
+        padding: 15px 10px;
+        border-bottom: 1px solid #f0f2f1;
+        font-size: 12px;
+      }
+      tr:last-child td {
+        border: 0;
+      }
+      .status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .pending {
+        background: #fff5e6;
+        color: #a46b1d;
+      }
+      .approved {
+        background: #eaf4ef;
+        color: #36765c;
+      }
+      .rejected {
+        background: #faeeee;
+        color: #a65353;
+      }
+      .notice {
+        padding: 13px 15px;
+        border-radius: 9px;
+        background: #f0f5f3;
+        color: #58746f;
+        font-size: 11px;
+        line-height: 1.6;
+        margin-top: 20px;
+      }
+      @media (max-width: 900px) {
+        .sidebar {
+          width: 200px;
+        }
+        .main {
+          padding: 25px;
+        }
+      }
+      @media (max-width: 640px) {
+        .layout {
+          display: block;
+        }
+        .sidebar {
+          width: 100%;
+          padding: 17px;
+        }
+        .brand {
+          padding: 0 8px 17px;
+        }
+        .side-label,
+        .side-bottom {
+          display: none;
+        }
+        .nav {
+          display: flex;
+          overflow-x: auto;
+        }
+        .nav a {
+          white-space: nowrap;
+        }
+        .main {
+          padding: 22px 16px;
+        }
+        .profile-name {
+          display: none;
+        }
+        .panel-head {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+        .search {
+          max-width: 100%;
+        }
+      }
+
+      .book-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr auto;
+        gap: 14px;
+        align-items: end;
+      }
+      .field { display: grid; gap: 7px; }
+      .field label { font-size: 12px; font-weight: 600; color: var(--navy); }
+      .field input, .field select {
+        width: 100%;
+        padding: 11px 12px;
+        border: 1px solid #dfe6e3;
+        border-radius: 8px;
+        background: #fff;
+        font: inherit;
+        font-size: 12px;
+        color: #243342;
+        outline: none;
+      }
+      .field input:focus, .field select:focus { border-color: var(--teal); }
+      .book-btn {
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 8px;
+        background: var(--navy);
+        color: #fff;
+        font: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .book-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+      @media (max-width: 900px) {
+        .book-grid { grid-template-columns: 1fr 1fr; }
+      }
+      @media (max-width: 520px) {
+        .book-grid { grid-template-columns: 1fr; }
+        .book-btn { width: 100%; }
+      }
+      /* ---- extra responsive + status rules ---- */
+      .rescheduled { background: #eef3fb; color: #3f5f94; }
+      .status.rescheduled { background: #eef3fb; color: #3f5f94; }
+      .tr-empty { color: var(--muted); }
+      @media (max-width: 640px) {
+        h1 { font-size: 23px; }
+        .topbar { gap: 10px; margin-bottom: 24px; }
+        .panel { padding: 16px; }
+        .actions { flex-wrap: wrap; }
+      }
+      @media (max-width: 420px) {
+        .main { padding: 20px 14px 32px; }
+        .cards { grid-template-columns: 1fr !important; }
+        .nav a { padding: 10px 11px; font-size: 12px; }
+        .brand { font-size: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+        <a href="index.html" class="brand">Medi<span>Core</span></a>
+        <div class="side-label">Patient Workspace</div>
+        <nav class="nav">
+          <a href="patient-dashboard.html">Dashboard</a>
+          <a href="patient-appointments.html" class="active">Appointments</a>
+          <a href="patient-medical-history.html">Medical History</a>
+          <a href="patient-prescriptions.html">Prescriptions</a>
+          <a href="patient-upload-documents.html">Upload Documents</a>
+        </nav>
+        <div class="side-bottom">
+          MediCore HMS<a href="login.html">↗ Log out</a>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Patient Portal</div>
+            <div class="welcome">Your healthcare activity</div>
+          </div>
+          <div class="profile">
+            <div class="avatar">A</div>
+            <div class="profile-name">
+              <strong>Ahsanul Alam</strong><small>Patient Account</small>
+            </div>
+          </div>
+        </header>
+        <h1>My Appointments</h1>
+        <p class="subtitle">
+          Review the appointment requests associated with your account.
+        </p>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Request an Appointment</h2>
+          </div>
+          <form id="bookForm" class="book-grid">
+            <div class="field">
+              <label for="bookDoctor">Doctor</label>
+              <select id="bookDoctor" required>
+                <option value="">Loading doctors...</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="bookDate">Date</label>
+              <input type="date" id="bookDate" required />
+            </div>
+            <div class="field">
+              <label for="bookTime">Time</label>
+              <select id="bookTime">
+                <option>10:00 AM</option>
+                <option>11:00 AM</option>
+                <option>12:00 PM</option>
+                <option>03:00 PM</option>
+                <option>04:00 PM</option>
+                <option>05:00 PM</option>
+                <option>06:00 PM</option>
+                <option>07:00 PM</option>
+              </select>
+            </div>
+            <button class="book-btn" type="submit" id="bookBtn">Send Request</button>
+          </form>
+        </section>
+        <section class="panel">
+          <div class="panel-head">
+            <h2>Appointment History</h2>
+            <input
+              class="search"
+              id="search"
+              placeholder="Search doctor or status..."
+            />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Appointment ID</th>
+                  <th>Doctor</th>
+                  <th>Department</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="rows">
+                <tr><td colspan="6">Loading appointments...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <div class="notice">
+          Appointment requests are sent to the selected doctor and saved in the
+          MediCore database. The hospital or doctor will review each request and
+          update its status.
+        </div>
+      </main>
+    </div>
+    <script src="common.js"></script>
+    <script>
+      const { user } = MediCore.requireRole("patient");
+      MediCore.fillProfile(user.first_name + " " + (user.last_name || ""));
+
+      const rows = document.getElementById("rows");
+      const dateInput = document.getElementById("bookDate");
+      dateInput.min = MediCore.todayISO();
+      dateInput.value = MediCore.todayISO();
+
+      async function loadAppointments() {
+        try {
+          const data = await MediCore.api("/api/patient/appointments");
+          if (!data.appointments.length) {
+            MediCore.messageRow(rows, 6, "You have not requested any appointments yet.");
+            return;
+          }
+          rows.replaceChildren();
+          data.appointments.forEach((a) =>
+            rows.appendChild(
+              MediCore.tr([
+                MediCore.aptId(a.id),
+                a.doctor_name,
+                a.doctor_speciality,
+                MediCore.fmtDate(a.appointment_date),
+                a.appointment_time,
+                MediCore.statusBadge(a.status),
+              ])
+            )
+          );
+        } catch (e) {
+          MediCore.messageRow(rows, 6, e.message);
+        }
+      }
+
+      async function loadDoctors() {
+        const select = document.getElementById("bookDoctor");
+        try {
+          const data = await MediCore.api("/api/doctors");
+          select.replaceChildren();
+          const first = document.createElement("option");
+          first.value = "";
+          first.textContent = "Choose a doctor";
+          select.appendChild(first);
+          data.doctors.forEach((d) => {
+            const o = document.createElement("option");
+            const available = Number(d.is_available) === 1;
+            o.value = d.id;
+            o.textContent = d.name + " — " + d.speciality + (available ? "" : " (unavailable)");
+            o.disabled = !available;
+            select.appendChild(o);
+          });
+        } catch (e) {
+          select.replaceChildren();
+          const o = document.createElement("option");
+          o.textContent = e.message;
+          select.appendChild(o);
+        }
+      }
+
+      document.getElementById("bookForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+        const btn = document.getElementById("bookBtn");
+        btn.disabled = true;
+        try {
+          await MediCore.api("/api/patient/appointments", {
+            method: "POST",
+            body: {
+              doctor_id: Number(document.getElementById("bookDoctor").value),
+              appointment_date: dateInput.value,
+              appointment_time: document.getElementById("bookTime").value,
+            },
+          });
+          alert("Appointment request submitted.");
+          await loadAppointments();
+        } catch (err) {
+          alert(err.message);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("search").addEventListener("input", function () {
+        const q = this.value.toLowerCase();
+        document
+          .querySelectorAll("#rows tr")
+          .forEach(
+            (row) =>
+              (row.style.display = row.innerText.toLowerCase().includes(q) ? "" : "none"),
+          );
+      });
+
+      loadDoctors();
+      loadAppointments();
+    </script>
+  </body>
+</html>
