@@ -311,6 +311,10 @@
         gap: 7px;
       }
 
+      .view-records-btn {
+        border: none; padding: 8px 11px; border-radius: 6px; font-size: 10px;
+        font-weight: 700; cursor: pointer; background: #edf2f8; color: #365b82; white-space: nowrap;
+      }
       .approve-btn,
       .reject-btn {
         border: none;
@@ -580,22 +584,26 @@
       }
 
       function actionCell(a) {
-        if (a.status !== "Pending") {
-          const span = document.createElement("span");
-          span.className = "no-action";
-          span.textContent = "Already reviewed";
-          return span;
-        }
         const wrap = document.createElement("div");
         wrap.className = "actions";
-        [["Approved", "approve-btn", "Approve"], ["Rejected", "reject-btn", "Reject"]].forEach(([st, cls, label]) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = cls;
-          b.textContent = label;
-          b.addEventListener("click", () => updateStatus(a, st, b));
-          wrap.appendChild(b);
+        const view = document.createElement("button");
+        view.type = "button";
+        view.className = "view-records-btn";
+        view.textContent = "View Full History";
+        view.addEventListener("click", () => {
+          window.location.href = "doctor-patient-records.html?patient_id=" + encodeURIComponent(a.patient_id);
         });
+        wrap.appendChild(view);
+        if (a.status === "Pending") {
+          [["Approved", "approve-btn", "Approve"], ["Rejected", "reject-btn", "Reject"]].forEach(([st, cls, label]) => {
+            const b = document.createElement("button");
+            b.type = "button";
+            b.className = cls;
+            b.textContent = label;
+            b.addEventListener("click", () => updateStatus(a, st, b));
+            wrap.appendChild(b);
+          });
+        }
         return wrap;
       }
 
