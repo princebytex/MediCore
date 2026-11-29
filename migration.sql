@@ -14,3 +14,9 @@ CREATE TABLE IF NOT EXISTS appointment_notification_logs (
   FOREIGN KEY (appointment_id) REFERENCES appointments(id),
   FOREIGN KEY (patient_id) REFERENCES users(id)
 );
+
+
+-- In-app patient notifications: run this once on an existing database.
+-- If TiDB reports Duplicate column name, read_at is already present.
+ALTER TABLE notifications
+  ADD COLUMN read_at TIMESTAMP NULL DEFAULT NULL;
