@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MediCore | Patient Medical Records</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root{--navy:#20384f;--teal:#4b827e;--bg:#f7f9f8;--muted:#7b8791;--line:#e7ecea}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#243342;font:14px "DM Sans",sans-serif}a{text-decoration:none;color:inherit}
+    .layout{display:flex;min-height:100vh}.sidebar{width:232px;background:var(--navy);color:#fff;padding:28px 18px;display:flex;flex-direction:column;flex-shrink:0}.brand{font-size:22px;font-weight:700;padding:0 12px 38px}.brand span{color:#91bcb5}.side-label{font-size:10px;letter-spacing:1.5px;color:#9eafbb;padding:0 12px 13px;text-transform:uppercase}.nav{display:grid;gap:6px}.nav a{padding:12px 13px;border-radius:8px;color:#d5dfe5;font-size:13px}.nav a:hover{background:#ffffff1f;color:#fff}.side-bottom{margin-top:auto;padding:20px 12px 0;color:#b7c4cc;font-size:12px}.side-bottom a{display:block;margin-top:15px;color:#fff}
+    .main{flex:1;min-width:0;padding:30px 38px 42px}.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}.eyebrow{color:var(--teal);font-size:11px;font-weight:700;letter-spacing:1.3px;text-transform:uppercase}.welcome{font-size:13px;color:var(--muted);margin-top:5px}h1{font-size:27px;color:var(--navy);margin:7px 0 8px}.subtitle{color:var(--muted);line-height:1.6;margin:0 0 22px}.profile{display:flex;gap:10px;align-items:center}.avatar{width:38px;height:38px;border-radius:50%;background:#eaf2f0;color:var(--teal);display:grid;place-items:center;font-weight:700}.profile small{display:block;color:var(--muted);margin-top:3px}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}.panel h2{font-size:16px;color:var(--navy);margin:0 0 15px}.wide{grid-column:1/-1}.record{padding:12px 0;border-bottom:1px solid var(--line)}.record:last-child{border:0}.record strong{display:block;color:var(--navy);margin-bottom:5px}.record p{margin:4px 0;color:#4b5965;line-height:1.55;white-space:pre-wrap}.muted{color:var(--muted);font-size:12px}.empty{padding:20px;text-align:center;color:var(--muted);background:#fbfcfb;border:1px dashed var(--line);border-radius:9px}.doc{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}.doc button{border:0;border-radius:6px;padding:8px 11px;background:#eaf2f0;color:#315d58;cursor:pointer}.notice{margin-top:18px;padding:13px 15px;border-radius:9px;background:#f0f5f3;color:#58746f;font-size:11px;line-height:1.6}
+    @media(max-width:800px){.layout{display:block}.sidebar{width:100%;padding:17px}.brand{padding:0 8px 17px}.side-label,.side-bottom{display:none}.nav{display:flex;overflow-x:auto}.nav a{white-space:nowrap}.main{padding:22px 16px}.grid{grid-template-columns:1fr}.wide{grid-column:auto}.profile .profile-name{display:none}}
+  </style>
+</head>
+<body><div class="layout"><aside class="sidebar"><a href="index.html" class="brand">Medi<span>Core</span></a><div class="side-label">Doctor Workspace</div><nav class="nav"><a href="doctor-dashboard.html">Dashboard</a><a href="doctor-appointments.html">Appointments</a><a href="doctor-create-prescription.html">Create Prescription</a></nav><div class="side-bottom">MediCore HMS<a href="login.html">↗ Log out</a></div></aside>
+<main class="main"><header class="topbar"><div><div class="eyebrow">Doctor Portal</div><div class="welcome">Confidential patient record</div></div><div class="profile"><div class="avatar">D</div><div class="profile-name"><strong>Doctor</strong><small>Doctor Account</small></div></div></header>
+<h1 id="patientTitle">Patient Medical Records</h1><p class="subtitle">Medical information, consultations, prescriptions, appointments and uploaded documents for a patient who has an appointment with you.</p>
+<div id="recordStatus" class="empty">Loading patient records...</div>
+<div id="recordGrid" class="grid" hidden>
+  <section class="panel"><h2>Patient Information</h2><div id="patientInfo"></div></section>
+  <section class="panel"><h2>Medical Profile</h2><div id="patientProfile"></div></section>
+  <section class="panel wide"><h2>Recorded Medical History</h2><div id="historyList"></div></section>
+  <section class="panel wide"><h2>Prescriptions & Consultations</h2><div id="prescriptionList"></div></section>
+  <section class="panel wide"><h2>Uploaded Medical Documents</h2><div id="documentList"></div></section>
+  <section class="panel wide"><h2>Appointment History</h2><div id="appointmentList"></div></section>
+</div>
+<div class="notice">Patient medical information is confidential. This page is restricted to the doctor who has an appointment relationship with this patient. Use records only for patient care.</div>
+</main></div><script src="common.js"></script><script>
+MediCore.requireRole("doctor");
+const params = new URLSearchParams(window.location.search); const patientId = Number(params.get("patient_id"));
+const statusBox = document.getElementById("recordStatus"); const grid = document.getElementById("recordGrid");
+function addRecord(host,title,body,meta){const item=document.createElement("div");item.className="record";const strong=document.createElement("strong");strong.textContent=title;item.appendChild(strong);if(meta){const small=document.createElement("div");small.className="muted";small.textContent=meta;item.appendChild(small)}if(body){const p=document.createElement("p");p.textContent=body;item.appendChild(p)}host.appendChild(item)}
+function empty(host,msg){const d=document.createElement("div");d.className="empty";d.textContent=msg;host.appendChild(d)}
+(async()=>{if(!Number.isInteger(patientId)||patientId<1){statusBox.textContent="No valid patient was selected. Open this page from your appointment list.";return;}try{
+ const d=await MediCore.api(`/api/doctor/patients/${patientId}/records`);MediCore.fillProfile(d.doctor.name);const fullName=(d.patient.first_name+" "+(d.patient.last_name||"")).trim();document.getElementById("patientTitle").textContent=fullName+" — Full Medical History";
+ const info=document.getElementById("patientInfo");addRecord(info,"Patient ID","PT-"+MediCore.pad(d.patient.id,3));addRecord(info,"Email",d.patient.email||"Not provided");addRecord(info,"Phone",d.patient.phone||"Not provided");
+ const prof=document.getElementById("patientProfile");addRecord(prof,"Existing Conditions",d.profile.conditions||"Not recorded");addRecord(prof,"Allergies",d.profile.allergies||"Not recorded");addRecord(prof,"Medical Notes",d.profile.notes||"No notes recorded");
+ const hist=document.getElementById("historyList");if(d.history.length)d.history.forEach(x=>addRecord(hist,`${MediCore.fmtDate(x.entry_date)} — ${x.title}`,x.description||""));else empty(hist,"No medical history entries recorded.");
+ const rx=document.getElementById("prescriptionList");if(d.prescriptions.length)d.prescriptions.forEach(x=>addRecord(rx,`${MediCore.fmtDate(x.consultation_date)} — ${x.doctor_name}`,`Diagnosis: ${x.diagnosis||"—"}
+Details: ${x.details||"—"}
+Advice: ${x.advice||"—"}`));else empty(rx,"No prescriptions or consultations recorded.");
+ const docs=document.getElementById("documentList");if(d.documents.length)d.documents.forEach(x=>{const row=document.createElement("div");row.className="doc";const label=document.createElement("div");const title=document.createElement("strong");title.textContent=x.file_name;const meta=document.createElement("div");meta.className="muted";meta.textContent=`${x.category} · ${MediCore.fmtDate(x.document_date)}`;label.append(title,meta);const btn=document.createElement("button");btn.type="button";btn.textContent="Open document";btn.addEventListener("click",async()=>{try{const response=await MediCore.api(`/api/doctor/patients/${patientId}/documents/${x.id}/file`,{raw:true});if(!response.ok)throw new Error("Unable to open document.");const blob=await response.blob();const url=URL.createObjectURL(blob);window.open(url,"_blank","noopener");setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(e){alert(e.message)}});row.append(label,btn);docs.appendChild(row)});else empty(docs,"No medical documents uploaded.");
+ const ap=document.getElementById("appointmentList");if(d.appointments.length)d.appointments.forEach(x=>addRecord(ap,`${MediCore.fmtDate(x.appointment_date)} · ${x.appointment_time}`,`${x.doctor_name} (${x.speciality})`,x.status));else empty(ap,"No appointments found.");
+ statusBox.hidden=true;grid.hidden=false;
+ }catch(e){statusBox.textContent=e.message;}})();
+</script></body></html>
