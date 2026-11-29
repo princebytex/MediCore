@@ -469,6 +469,13 @@
             <div class="stat-note">Doctor-issued records</div>
           </div>
         </section>
+        <section class="panel" style="margin: 18px 0 22px;">
+          <div class="panel-head" style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+            <h2 style="margin:0;">Notifications <span id="unreadCount" style="font-size:12px;color:#4b827e;"></span></h2>
+            <button id="refreshNotifications" type="button" style="border:0;border-radius:7px;padding:8px 12px;background:#eaf2f0;color:#315d58;cursor:pointer;">Refresh</button>
+          </div>
+          <div id="patientNotifications" style="margin-top:12px;"><p class="empty">Loading notifications...</p></div>
+        </section>
         <div class="content-grid">
           
           <section class="panel">
@@ -541,8 +548,36 @@
     </div>
   <script src="common.js"></script>
     <script>
+      async function loadPatientNotifications() {
+        const host = document.getElementById("patientNotifications");
+        try {
+          const data = await MediCore.api("/api/patient/notifications");
+          document.getElementById("unreadCount").textContent = data.unread_count ? `(${data.unread_count} unread)` : "(all caught up)";
+          host.replaceChildren();
+          if (!data.notifications.length) {
+            const empty = document.createElement("p"); empty.className = "empty"; empty.textContent = "No notifications yet."; host.appendChild(empty); return;
+          }
+          data.notifications.forEach((n) => {
+            const item = document.createElement("div");
+            item.style.cssText = "padding:12px 0;border-bottom:1px solid #e7ecea;display:flex;gap:14px;justify-content:space-between;align-items:flex-start;";
+            const content = document.createElement("div");
+            const message = document.createElement("div"); message.textContent = n.message; message.style.cssText = "white-space:pre-wrap;line-height:1.5;color:#243342;";
+            const meta = document.createElement("small"); meta.textContent = `${n.created_at ? new Date(n.created_at).toLocaleString() : ""}${n.read_at ? " · Read" : " · New"}`; meta.style.cssText = "display:block;color:#7b8791;margin-top:5px;";
+            content.append(message, meta); item.appendChild(content);
+            if (!n.read_at) {
+              const btn = document.createElement("button"); btn.type = "button"; btn.textContent = "Mark read"; btn.style.cssText = "border:0;border-radius:6px;padding:7px 10px;background:#eaf2f0;color:#315d58;cursor:pointer;white-space:nowrap;";
+              btn.addEventListener("click", async () => { btn.disabled = true; try { await MediCore.api(`/api/patient/notifications/${n.id}/read`, { method: "PUT" }); await loadPatientNotifications(); } catch (e) { alert(e.message); btn.disabled = false; } });
+              item.appendChild(btn);
+            }
+            host.appendChild(item);
+          });
+        } catch (e) { host.textContent = e.message; }
+      }
+      document.getElementById("refreshNotifications").addEventListener("click", loadPatientNotifications);
+
       (async function () {
         const { user } = MediCore.requireRole("patient");
+        loadPatientNotifications();
         MediCore.fillProfile(user.first_name + " " + (user.last_name || ""));
 
         const h = new Date().getHours();
