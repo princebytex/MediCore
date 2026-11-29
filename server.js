@@ -421,6 +421,77 @@ app.put(
 );
 
 // --------------------------------------------------
+// ADMIN: DELETE DOCTOR
+// Keeps historical prescriptions, but prevents deleting a doctor
+// who has appointments so appointment history remains intact.
+// --------------------------------------------------
+
+app.delete("/api/admin/doctors/:id", verifyToken, adminOnly, async (req, res) => {
+  const doctorId = Number(req.params.id);
+  if (!Number.isInteger(doctorId) || doctorId < 1) {
+    return res.status(400).json({ success: false, message: "Invalid doctor ID." });
+  }
+
+  let connection;
+  try {
+    connection = await pdb.getConnection();
+    await connection.beginTransaction();
+
+    const [doctorRows] = await connection.query(
+      "SELECT id, user_id, name FROM doctors WHERE id = ? FOR UPDATE",
+      [doctorId],
+    );
+    if (!doctorRows.length) {
+      await connection.rollback();
+      return res.status(404).json({ success: false, message: "Doctor not found." });
+    }
+
+    const doctor = doctorRows[0];
+    const [appointmentRows] = await connection.query(
+      "SELECT COUNT(*) AS total FROM appointments WHERE doctor_id = ?",
+      [doctorId],
+    );
+    if (Number(appointmentRows[0].total) > 0) {
+      await connection.rollback();
+      return res.status(409).json({
+        success: false,
+        message: "This doctor has appointment history and cannot be deleted. Mark the doctor unavailable instead.",
+      });
+    }
+
+    // Preserve old prescription details and doctor name, but detach the deleted profile.
+    await connection.query(
+      "UPDATE prescriptions SET doctor_id = NULL WHERE doctor_id = ?",
+      [doctorId],
+    );
+    await connection.query("DELETE FROM doctors WHERE id = ?", [doctorId]);
+
+    // Remove the linked login account only when this doctor has one.
+    if (doctor.user_id) {
+      await connection.query(
+        "DELETE FROM users WHERE id = ? AND role = 'doctor'",
+        [doctor.user_id],
+      );
+    }
+
+    await connection.commit();
+    return res.json({
+      success: true,
+      message: `Dr. ${doctor.name} was deleted successfully.`,
+    });
+  } catch (error) {
+    if (connection) await connection.rollback().catch(() => {});
+    console.error("Doctor deletion error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to delete doctor. Please try again.",
+    });
+  } finally {
+    if (connection) connection.release();
+  }
+});
+
+// --------------------------------------------------
 // ADMIN: GET APPOINTMENTS
 // --------------------------------------------------
 
@@ -582,56 +653,83 @@ app.post(
   "/api/admin/appointments/:id/notifications",
   verifyToken,
   adminOnly,
-  (req, res) => {
+  async (req, res) => {
     const appointmentId = Number(req.params.id);
     const message = String(req.body.message || "").trim();
 
     if (!Number.isInteger(appointmentId) || appointmentId < 1) {
-      return res.status(400).json({
-        success: false,
-        message: "Invalid appointment ID.",
-      });
+      return res.status(400).json({ success: false, message: "Invalid appointment ID." });
     }
-
     if (!message) {
-      return res.status(400).json({
-        success: false,
-        message: "Notification message is required.",
-      });
+      return res.status(400).json({ success: false, message: "Notification message is required." });
+    }
+    if (message.length > 5000) {
+      return res.status(400).json({ success: false, message: "Message must be 5000 characters or fewer." });
     }
 
-    const sql = `
-      INSERT INTO appointment_notification_logs
-        (appointment_id, patient_id, message)
-      SELECT id, patient_id, ?
-      FROM appointments
-      WHERE id = ?
-    `;
-
-    db.query(sql, [message, appointmentId], (err, result) => {
-      if (err) {
-        console.error(err);
-
-        return res.status(500).json({
-          success: false,
-          message: "Unable to save notification.",
-        });
+    const connection = await pdb.getConnection();
+    try {
+      await connection.beginTransaction();
+      const [appointments] = await connection.query(
+        "SELECT id, patient_id FROM appointments WHERE id = ? LIMIT 1",
+        [appointmentId],
+      );
+      if (!appointments.length) {
+        await connection.rollback();
+        return res.status(404).json({ success: false, message: "Appointment not found." });
       }
-
-      if (result.affectedRows === 0) {
-        return res.status(404).json({
-          success: false,
-          message: "Appointment not found.",
-        });
-      }
-
+      const patientId = appointments[0].patient_id;
+      await connection.query(
+        "INSERT INTO notifications (patient_id, appointment_id, message) VALUES (?, ?, ?)",
+        [patientId, appointmentId, message],
+      );
+      await connection.query(
+        "INSERT INTO appointment_notification_logs (appointment_id, patient_id, message) VALUES (?, ?, ?)",
+        [appointmentId, patientId, message],
+      );
+      await connection.commit();
       res.status(201).json({
         success: true,
-        message: "Notification saved to the log. It has not been delivered.",
+        message: "Notification delivered to the patient's MediCore dashboard.",
       });
-    });
+    } catch (err) {
+      await connection.rollback();
+      console.error("Notification delivery failed:", err);
+      res.status(500).json({ success: false, message: "Unable to deliver notification. Please try again." });
+    } finally {
+      connection.release();
+    }
   },
 );
+
+// --------------------------------------------------
+// PATIENT: IN-APP NOTIFICATIONS
+// --------------------------------------------------
+app.get("/api/patient/notifications", verifyToken, patientOnly, async (req, res) => {
+  const [rows] = await pdb.query(
+    `SELECT id, appointment_id, message, created_at, read_at
+     FROM notifications WHERE patient_id = ?
+     ORDER BY created_at DESC, id DESC LIMIT 100`,
+    [req.user.id],
+  );
+  res.json({ success: true, count: rows.length, unread_count: rows.filter((n) => !n.read_at).length, notifications: rows });
+});
+
+app.put("/api/patient/notifications/:id/read", verifyToken, patientOnly, async (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id) || id < 1) {
+    return res.status(400).json({ success: false, message: "Invalid notification ID." });
+  }
+  const [result] = await pdb.query(
+    "UPDATE notifications SET read_at = CURRENT_TIMESTAMP WHERE id = ? AND patient_id = ? AND read_at IS NULL",
+    [id, req.user.id],
+  );
+  if (!result.affectedRows) {
+    const [owned] = await pdb.query("SELECT id FROM notifications WHERE id = ? AND patient_id = ?", [id, req.user.id]);
+    if (!owned.length) return res.status(404).json({ success: false, message: "Notification not found." });
+  }
+  res.json({ success: true, message: "Notification marked as read." });
+});
 
 // --------------------------------------------------
 // ADMIN: GET NOTIFICATION LOG
@@ -1082,6 +1180,88 @@ app.put(
     res.json({ success: true, message: `Appointment ${status.toLowerCase()}.` });
   },
 );
+
+// --------------------------------------------------
+// DOCTOR: FULL RECORDS FOR THEIR OWN PATIENTS
+// --------------------------------------------------
+async function doctorCanAccessPatient(doctorId, patientId) {
+  const [links] = await pdb.query(
+    `SELECT id FROM appointments
+     WHERE doctor_id = ? AND patient_id = ? AND status <> 'Rejected'
+     LIMIT 1`,
+    [doctorId, patientId],
+  );
+  return links.length > 0;
+}
+
+app.get("/api/doctor/patients/:patientId/records", verifyToken, doctorOnly, async (req, res) => {
+  const patientId = Number(req.params.patientId);
+  if (!Number.isInteger(patientId) || patientId < 1) {
+    return res.status(400).json({ success: false, message: "Invalid patient ID." });
+  }
+  const doctor = await getDoctorForUser(req.user.id);
+  if (!doctor) return res.status(404).json({ success: false, message: "Doctor profile not found." });
+  if (!(await doctorCanAccessPatient(doctor.id, patientId))) {
+    return res.status(403).json({ success: false, message: "You can only view records of patients who have an appointment with you." });
+  }
+
+  const [[patient]] = await pdb.query(
+    `SELECT id, first_name, last_name, email, phone, created_at
+     FROM users WHERE id = ? AND role = 'patient'`, [patientId],
+  );
+  if (!patient) return res.status(404).json({ success: false, message: "Patient not found." });
+
+  const [[profile]] = await pdb.query(
+    "SELECT conditions, allergies, notes FROM patient_profiles WHERE patient_id = ?", [patientId],
+  );
+  const [history] = await pdb.query(
+    `SELECT id, DATE_FORMAT(entry_date, '%Y-%m-%d') AS entry_date, title, description
+     FROM medical_history WHERE patient_id = ? ORDER BY entry_date DESC, id DESC`, [patientId],
+  );
+  const [prescriptions] = await pdb.query(
+    `SELECT id, doctor_name, DATE_FORMAT(consultation_date, '%Y-%m-%d') AS consultation_date,
+            diagnosis, details, advice
+     FROM prescriptions WHERE patient_id = ? ORDER BY consultation_date DESC, id DESC`, [patientId],
+  );
+  const [documents] = await pdb.query(
+    `SELECT id, category, DATE_FORMAT(document_date, '%Y-%m-%d') AS document_date,
+            file_name, mime_type, LENGTH(file_data) AS size, created_at
+     FROM documents WHERE patient_id = ? ORDER BY document_date DESC, id DESC`, [patientId],
+  );
+  const [appointments] = await pdb.query(
+    `SELECT a.id, DATE_FORMAT(a.appointment_date, '%Y-%m-%d') AS appointment_date,
+            a.appointment_time, a.status, d.name AS doctor_name, d.speciality
+     FROM appointments a JOIN doctors d ON d.id = a.doctor_id
+     WHERE a.patient_id = ? ORDER BY a.appointment_date DESC, a.id DESC`, [patientId],
+  );
+
+  res.json({
+    success: true, doctor: { id: doctor.id, name: doctor.name }, patient,
+    profile: profile || { conditions: null, allergies: null, notes: null },
+    history, prescriptions, documents, appointments,
+  });
+});
+
+app.get("/api/doctor/patients/:patientId/documents/:documentId/file", verifyToken, doctorOnly, async (req, res) => {
+  const patientId = Number(req.params.patientId);
+  const documentId = Number(req.params.documentId);
+  if (!Number.isInteger(patientId) || patientId < 1 || !Number.isInteger(documentId) || documentId < 1) {
+    return res.status(400).json({ success: false, message: "Invalid patient or document ID." });
+  }
+  const doctor = await getDoctorForUser(req.user.id);
+  if (!doctor || !(await doctorCanAccessPatient(doctor.id, patientId))) {
+    return res.status(403).json({ success: false, message: "You are not authorized to access this patient's documents." });
+  }
+  const [rows] = await pdb.query(
+    "SELECT file_name, mime_type, file_data FROM documents WHERE id = ? AND patient_id = ?",
+    [documentId, patientId],
+  );
+  if (!rows.length) return res.status(404).json({ success: false, message: "Document not found." });
+  res.setHeader("Content-Type", rows[0].mime_type);
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Content-Disposition", `inline; filename="${rows[0].file_name.replace(/"/g, "")}"`);
+  res.send(rows[0].file_data);
+});
 
 // --------------------------------------------------
 // DOCTOR: PATIENTS + PRESCRIPTIONS
