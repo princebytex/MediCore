@@ -223,6 +223,14 @@
         background: #fbeeee;
         color: #b75c5c;
       }
+      .action.delete {
+        background: #fff0f0;
+        color: #b42318;
+        margin-left: 6px;
+      }
+      .action.delete:hover {
+        background: #ffe0e0;
+      }
       .toggle:disabled {
         opacity: 0.5;
         cursor: not-allowed;
@@ -345,7 +353,7 @@
                 <th>CHAMBER TIME</th>
                 <th>PROFILE</th>
                 <th>AVAILABILITY</th>
-                <th>ADMIN ACTION</th>
+                <th>ADMIN ACTIONS</th>
               </tr>
             </thead>
             <tbody id="doctorBody">
@@ -358,7 +366,7 @@
         <p class="message" id="message"></p>
         <p class="note">
           Doctor information and availability are loaded from the MediCore
-          database. Availability updates are saved to the database.
+          database. Admins can update availability or delete doctors. Doctors with appointment history are protected from deletion.
         </p>
       </section>
     </main>
@@ -495,6 +503,12 @@
             updateAvailability(doctor, availability, button),
           );
           actionCell.appendChild(button);
+
+          const deleteButton = document.createElement("button");
+          deleteButton.className = "action delete";
+          deleteButton.textContent = "Delete Doctor";
+          deleteButton.addEventListener("click", () => deleteDoctor(doctor, deleteButton));
+          actionCell.appendChild(deleteButton);
           tr.appendChild(actionCell);
 
           body.appendChild(tr);
@@ -524,6 +538,24 @@
           await loadDoctors();
           document.getElementById("message").textContent =
             "Doctor availability updated successfully.";
+        } catch (error) {
+          alert(error.message);
+          button.disabled = false;
+        }
+      }
+
+      async function deleteDoctor(doctor, button) {
+        const confirmed = confirm(
+          `Are you sure you want to delete ${doctor.name}?\n\nThe doctor profile and linked doctor login will be removed. Existing prescriptions will be kept. Doctors with appointment history cannot be deleted.`
+        );
+        if (!confirmed) return;
+
+        button.disabled = true;
+        try {
+          await apiRequest(`/api/admin/doctors/${doctor.id}`, { method: "DELETE" });
+          await loadDoctors();
+          document.getElementById("message").textContent =
+            `${doctor.name} was deleted successfully.`;
         } catch (error) {
           alert(error.message);
           button.disabled = false;
