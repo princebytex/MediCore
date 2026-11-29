@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCore | Login</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        min-height: 100vh;
+        background: #f5f8f7;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 30px 18px;
+        color: #344454;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 430px;
+      }
+
+      .brand {
+        text-align: center;
+        margin-bottom: 25px;
+      }
+
+      .logo {
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: -1px;
+        color: #20384f;
+        text-decoration: none;
+      }
+
+      .logo span {
+        color: #4b827e;
+      }
+
+      .brand p {
+        color: #82908e;
+        font-size: 13px;
+        margin-top: 6px;
+      }
+
+      .form-card {
+        background: #ffffff;
+        padding: 40px;
+        border: 1px solid #e7ece9;
+        border-radius: 12px;
+        box-shadow: 0 12px 40px rgba(32, 56, 79, 0.055);
+      }
+
+      .heading {
+        margin-bottom: 28px;
+      }
+
+      .heading h1 {
+        font-size: 27px;
+        color: #20384f;
+        font-weight: 700;
+        margin-bottom: 7px;
+      }
+
+      .heading p {
+        font-size: 13px;
+        color: #82908e;
+      }
+
+      label {
+        display: block;
+        font-size: 12px;
+        font-weight: 700;
+        color: #405366;
+        margin: 18px 0 7px;
+      }
+
+      input,
+      select {
+        width: 100%;
+        height: 47px;
+        padding: 0 13px;
+        border: 1px solid #dfe7e4;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #344454;
+        font-family: inherit;
+        font-size: 13px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+
+      input::placeholder {
+        color: #a6b0b8;
+      }
+
+      input:focus,
+      select:focus {
+        border-color: #4b827e;
+      }
+
+      .remember {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 17px;
+      }
+
+      .remember input {
+        width: 14px;
+        height: 14px;
+        accent-color: #4b827e;
+      }
+
+      .remember label {
+        margin: 0;
+        font-size: 12px;
+        font-weight: 500;
+        color: #78868f;
+      }
+
+      button {
+        width: 100%;
+        height: 47px;
+        margin-top: 26px;
+        border: 0;
+        border-radius: 6px;
+        background: #20384f;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          transform 0.2s;
+      }
+
+      button:hover {
+        background: #2d4d69;
+        transform: translateY(-1px);
+      }
+
+      button:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      .message {
+        display: none;
+        margin-top: 16px;
+        padding: 11px;
+        border-radius: 6px;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .message.error {
+        display: block;
+        color: #b42318;
+        background: #fef3f2;
+        border: 1px solid #fecdca;
+      }
+
+      .bottom {
+        text-align: center;
+        margin-top: 25px;
+        color: #78868f;
+        font-size: 13px;
+      }
+
+      .bottom a {
+        color: #4b827e;
+        text-decoration: none;
+        font-weight: 700;
+      }
+
+      .bottom a:hover {
+        color: #20384f;
+      }
+
+      .back-home {
+        text-align: center;
+        margin-top: 22px;
+        font-size: 12px;
+      }
+
+      .back-home a {
+        color: #7c898f;
+        text-decoration: none;
+      }
+
+      @media (max-width: 480px) {
+        .form-card {
+          padding: 30px 23px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="container">
+      <div class="brand">
+        <a href="index.html" class="logo">Medi<span>Core</span></a>
+        <p>Smart Healthcare Management</p>
+      </div>
+
+      <section class="form-card">
+        <div class="heading">
+          <h1>Welcome Back</h1>
+          <p>Enter your details to access your account.</p>
+        </div>
+
+        <form id="loginForm">
+          <label for="role">Account Type</label>
+          <select id="role" name="role" required>
+            <option value="">Select your role</option>
+            <option value="patient">Patient</option>
+            <option value="doctor">Doctor</option>
+            <option value="admin">Administrator</option>
+          </select>
+
+          <label for="email">Email Address</label>
+          <input
+            type="email"
+            id="email"
+            name="email"
+            placeholder="Enter your email"
+            required
+          />
+
+          <label for="password">Password</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            placeholder="Enter your password"
+            required
+          />
+
+          <div class="remember">
+            <input type="checkbox" id="remember" name="remember" />
+            <label for="remember">Remember me</label>
+          </div>
+
+          <button type="submit" id="loginButton">Login</button>
+
+          <div id="message" class="message"></div>
+        </form>
+
+        <div class="bottom">
+          New to MediCore?
+          <a href="register.html">Create an account</a>
+        </div>
+      </section>
+
+      <div class="back-home">
+        <a href="index.html">← Back to Home</a>
+      </div>
+    </main>
+
+    <script src="common.js"></script>
+    <script>
+      const loginForm = document.getElementById("loginForm");
+      const loginButton = document.getElementById("loginButton");
+      const message = document.getElementById("message");
+
+      const dashboardPages = {
+        patient: "patient-dashboard.html",
+        doctor: "doctor-dashboard.html",
+        admin: "admin-dashboard.html",
+      };
+
+      loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const role = document.getElementById("role").value;
+        const email = document.getElementById("email").value.trim();
+        const password = document.getElementById("password").value;
+        const remember = document.getElementById("remember").checked;
+
+        message.className = "message";
+        message.textContent = "";
+
+        loginButton.disabled = true;
+        loginButton.textContent = "Logging in...";
+
+        try {
+          const response = await fetch(`${window.MEDICORE_API}/api/auth/login`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              email: email,
+              password: password,
+            }),
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.success) {
+            throw new Error(data.message || "Login failed.");
+          }
+
+          // Verify selected account type
+          if (data.user.role !== role) {
+            throw new Error(
+              "Selected account type does not match your account.",
+            );
+          }
+
+          // Save login information
+          const storage = remember ? localStorage : sessionStorage;
+
+          storage.setItem("medicore_token", data.token);
+          storage.setItem("medicore_user", JSON.stringify(data.user));
+
+          // Redirect according to account role
+          window.location.href = dashboardPages[data.user.role];
+        } catch (error) {
+          message.textContent =
+            error.message === "Failed to fetch"
+              ? "Cannot connect to server. Please make sure the MediCore backend is running."
+              : error.message;
+
+          message.className = "message error";
+        } finally {
+          loginButton.disabled = false;
+          loginButton.textContent = "Login";
+        }
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,503 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="MediCore - Smart Hospital Management and Digital Patient Medical History System."
+    />
+    <title>MediCore | Smart Healthcare Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #20384f;
+        --teal: #4b827e;
+        --background: #fafbf9;
+        --white: #ffffff;
+        --text: #344454;
+        --muted: #75818c;
+        --border: #e7ece9;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--background);
+        color: var(--text);
+        line-height: 1.6;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .navbar {
+        width: 100%;
+        height: 78px;
+        padding: 0 8%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .logo {
+        font-size: 25px;
+        font-weight: 700;
+        color: var(--navy);
+        letter-spacing: -1px;
+      }
+
+      .logo span {
+        color: var(--teal);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 34px;
+      }
+
+      .nav-links a {
+        font-size: 14px;
+        font-weight: 500;
+        color: #536271;
+        transition: color 0.2s ease;
+      }
+
+      .nav-links a:hover {
+        color: var(--teal);
+      }
+
+      .hero {
+        min-height: 550px;
+        padding: 100px 8%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background: var(--background);
+      }
+
+      .hero-content {
+        max-width: 760px;
+        margin: 0 auto;
+      }
+
+      .hero-label {
+        display: inline-block;
+        margin-bottom: 22px;
+        color: var(--teal);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      .hero h1 {
+        font-family: "Playfair Display", serif;
+        color: var(--navy);
+        font-size: clamp(42px, 5.5vw, 65px);
+        line-height: 1.15;
+        font-weight: 600;
+        letter-spacing: -1.5px;
+        margin-bottom: 22px;
+      }
+
+      .hero p {
+        max-width: 610px;
+        margin: 0 auto 34px;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.9;
+      }
+
+      .hero-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+      }
+
+      .btn {
+        min-width: 145px;
+        padding: 13px 28px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.2px;
+        transition: all 0.25s ease;
+      }
+
+      .btn-login {
+        background: var(--navy);
+        color: var(--white);
+        border: 1px solid var(--navy);
+        box-shadow: 0 4px 10px rgba(32, 56, 79, 0.1);
+      }
+
+      .btn-login:hover {
+        background: #2d4d69;
+        border-color: #2d4d69;
+        transform: translateY(-2px);
+        box-shadow: 0 7px 16px rgba(32, 56, 79, 0.15);
+      }
+
+      .btn-register {
+        background: var(--white);
+        color: var(--teal);
+        border: 1px solid #b9cfca;
+      }
+
+      .btn-register:hover {
+        background: #f0f6f3;
+        border-color: var(--teal);
+        transform: translateY(-2px);
+      }
+
+      .section {
+        padding: 85px 8%;
+      }
+
+      .section-heading {
+        text-align: center;
+        margin-bottom: 48px;
+      }
+
+      .section-heading span {
+        color: var(--teal);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+      }
+
+      .section-heading h2 {
+        margin-top: 10px;
+        color: var(--navy);
+        font-family: "Playfair Display", serif;
+        font-size: 36px;
+        font-weight: 600;
+      }
+
+      .section-heading p {
+        margin: 12px auto 0;
+        max-width: 570px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .features {
+        background: var(--white);
+        border-top: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+
+      .feature-card {
+        padding: 32px 28px;
+        background: var(--background);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        transition:
+          transform 0.2s ease,
+          border-color 0.2s ease;
+      }
+
+      .feature-card:hover {
+        transform: translateY(-4px);
+        border-color: #c6d8d2;
+      }
+
+      .feature-number {
+        color: var(--teal);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 1px;
+      }
+
+      .feature-card h3 {
+        margin: 17px 0 10px;
+        color: var(--navy);
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .feature-card p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+      }
+
+      .roles {
+        background: #f4f7f5;
+      }
+
+      .role-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 24px;
+      }
+
+      .role-card {
+        padding: 30px 25px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        text-align: center;
+        transition: transform 0.2s ease;
+      }
+
+      .role-card:hover {
+        transform: translateY(-4px);
+      }
+
+      .role-card h3 {
+        color: var(--navy);
+        font-size: 18px;
+        margin-bottom: 9px;
+      }
+
+      .role-card p {
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.8;
+      }
+
+      .about {
+        background: var(--white);
+        text-align: center;
+      }
+
+      .about-content {
+        max-width: 750px;
+        margin: auto;
+      }
+
+      .about-content h2 {
+        color: var(--navy);
+        font-family: "Playfair Display", serif;
+        font-size: 36px;
+        font-weight: 600;
+        margin-bottom: 20px;
+      }
+
+      .about-content p {
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.9;
+      }
+
+      footer {
+        padding: 25px 8%;
+        background: var(--navy);
+        color: var(--white);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      footer .footer-logo {
+        font-size: 19px;
+        font-weight: 700;
+      }
+
+      footer p {
+        color: #c3cdd5;
+        font-size: 12px;
+      }
+
+      @media (max-width: 768px) {
+        .navbar {
+          height: auto;
+          padding: 20px 6%;
+          flex-direction: column;
+          gap: 18px;
+        }
+
+        .nav-links {
+          gap: 17px;
+          flex-wrap: wrap;
+          justify-content: center;
+        }
+
+        .nav-links a {
+          font-size: 12px;
+        }
+
+        .hero {
+          min-height: 480px;
+          padding: 80px 7%;
+        }
+
+        .section {
+          padding: 65px 7%;
+        }
+
+        .feature-grid,
+        .role-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .section-heading h2,
+        .about-content h2 {
+          font-size: 30px;
+        }
+
+        footer {
+          flex-direction: column;
+          gap: 8px;
+          text-align: center;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .hero-actions {
+          flex-direction: column;
+          align-items: center;
+        }
+
+        .btn {
+          width: 180px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    
+    <header class="navbar">
+      <a href="index.html" class="logo">Medi<span>Core</span></a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="#roles">Roles</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+      </nav>
+    </header>
+    <section class="hero">
+      <div class="hero-content">
+        <span class="hero-label">Smart Healthcare Management</span>
+        <h1>Better Healthcare.<br />Connected Care.</h1>
+        <p>
+          Managing healthcare should be simple. MediCore helps patients, doctors
+          and administrators handle everyday hospital activities through one
+          organized digital platform.
+        </p>
+        <div class="hero-actions">
+          <a href="login.html" class="btn btn-login">Login</a>
+          <a href="register.html" class="btn btn-register">Register</a>
+        </div>
+      </div>
+    </section>
+    <section class="section features" id="features">
+      <div class="section-heading">
+        <span>Our Features</span>
+        <h2>Everything in One Place</h2>
+        <p>
+          Essential tools designed to make everyday hospital activities more
+          organized and accessible.
+        </p>
+      </div>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <span class="feature-number">01</span>
+          <h3>Appointment Management</h3>
+          <p>
+            Manage appointment requests and schedules through an organized
+            system connecting patients and doctors.
+          </p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-number">02</span>
+          <h3>Digital Prescriptions</h3>
+          <p>
+            Allow doctors to create digital prescriptions and help patients
+            access their prescription information.
+          </p>
+        </div>
+        <div class="feature-card">
+          <span class="feature-number">03</span>
+          <h3>Medical History</h3>
+          <p>
+            Keep patient medical information organized and accessible through a
+            centralized digital record.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="section roles" id="roles">
+      <div class="section-heading">
+        <span>Who Can Use MediCore?</span>
+        <h2>Made for Different Users</h2>
+        <p>Dedicated access and functionality for each user role.</p>
+      </div>
+      <div class="role-grid">
+        <div class="role-card">
+          <h3>Patients</h3>
+          <p>
+            Request appointments, view medical history and access digital
+            prescriptions.
+          </p>
+        </div>
+        <div class="role-card">
+          <h3>Doctors</h3>
+          <p>
+            Manage appointment requests and prepare digital prescriptions for
+            patients.
+          </p>
+        </div>
+        <div class="role-card">
+          <h3>Administrators</h3>
+          <p>
+            Manage system users and oversee essential hospital management
+            activities.
+          </p>
+        </div>
+      </div>
+    </section>
+    <section class="section about" id="about">
+      <div class="about-content">
+        <div class="section-heading">
+          <span>About MediCore</span>
+        </div>
+        <h2>A More Organized Approach to Healthcare Management</h2>
+        <p>
+          MediCore is a web-based Hospital Management System designed to
+          simplify essential hospital activities. By bringing patients, doctors
+          and administrators into one digital platform, it aims to improve
+          information organization, appointment coordination and access to
+          patient records.
+        </p>
+      </div>
+    </section>
+    <footer>
+      <div class="footer-logo">MediCore</div>
+      <p>© 2026 MediCore. All rights reserved.</p>
+    </footer>
+  </body>
+</html>

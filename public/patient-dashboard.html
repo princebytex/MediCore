@@ -1,0 +1,591 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCore | Patient Dashboard</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --navy: #20384f;
+        --teal: #4b827e;
+        --bg: #f7f9f8;
+        --white: #ffffff;
+        --ink: #243342;
+        --muted: #7b8791;
+        --line: #e7ecea;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: "DM Sans", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        font-size: 14px;
+      }
+
+      a {
+        text-decoration: none;
+        color: inherit;
+      }
+
+      .layout {
+        display: flex;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        width: 232px;
+        background: var(--navy);
+        color: white;
+        padding: 28px 18px;
+        display: flex;
+        flex-direction: column;
+        flex-shrink: 0;
+      }
+
+      .brand {
+        font-size: 22px;
+        font-weight: 700;
+        padding: 0 12px 38px;
+      }
+
+      .brand span {
+        color: #91bcb5;
+      }
+
+      .side-label {
+        font-size: 10px;
+        letter-spacing: 1.5px;
+        color: #9eafbb;
+        padding: 0 12px 13px;
+        text-transform: uppercase;
+      }
+
+      .nav {
+        display: grid;
+        gap: 6px;
+      }
+
+      .nav a {
+        padding: 12px 13px;
+        border-radius: 8px;
+        color: #d5dfe5;
+        font-size: 13px;
+        transition: 0.2s;
+      }
+
+      .nav a:hover,
+      .nav a.active {
+        background: rgba(255, 255, 255, 0.12);
+        color: white;
+      }
+
+      .nav a.active {
+        box-shadow: inset 3px 0 #8ab8b0;
+      }
+
+      .side-bottom {
+        margin-top: auto;
+        padding: 20px 12px 0;
+        color: #b7c4cc;
+        font-size: 12px;
+      }
+
+      .side-bottom a {
+        display: block;
+        margin-top: 15px;
+        color: white;
+      }
+
+      .main {
+        flex: 1;
+        min-width: 0;
+        padding: 30px 38px 42px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 34px;
+      }
+
+      .eyebrow {
+        color: var(--teal);
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+      }
+
+      .welcome {
+        font-size: 13px;
+        color: var(--muted);
+        margin-top: 5px;
+      }
+
+      .profile {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .avatar {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #eaf2f0;
+        color: var(--teal);
+        display: grid;
+        place-items: center;
+        font-weight: 700;
+      }
+
+      .profile small {
+        display: block;
+        color: var(--muted);
+        margin-top: 3px;
+      }
+
+      h1 {
+        font-size: 27px;
+        letter-spacing: -0.8px;
+        margin: 7px 0 8px;
+        color: var(--navy);
+      }
+
+      .subtitle {
+        color: var(--muted);
+        margin: 0;
+        line-height: 1.6;
+      }
+
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin: 27px 0;
+      }
+
+      .stat {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 20px;
+      }
+
+      .stat-label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: var(--navy);
+        margin-top: 10px;
+      }
+
+      .stat-note {
+        font-size: 11px;
+        color: var(--teal);
+        margin-top: 5px;
+      }
+
+      .content-grid {
+        display: grid;
+        grid-template-columns: 1.2fr 0.8fr;
+        gap: 18px;
+      }
+
+      .panel {
+        background: white;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        padding: 22px;
+        margin-bottom: 20px;
+      }
+
+      .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 18px;
+        gap: 10px;
+      }
+
+      .panel h2 {
+        font-size: 16px;
+        color: var(--navy);
+        margin: 0;
+      }
+
+      .link {
+        color: var(--teal);
+        font-weight: 600;
+        font-size: 12px;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 500px;
+      }
+
+      .table-wrap {
+        overflow-x: auto;
+      }
+
+      th {
+        text-align: left;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+        padding: 12px 10px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      td {
+        padding: 14px 10px;
+        border-bottom: 1px solid #f0f2f1;
+        font-size: 12px;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+      }
+
+      .pending {
+        background: #fff5e6;
+        color: #a46b1d;
+      }
+
+      .approved {
+        background: #eaf4ef;
+        color: #36765c;
+      }
+
+      .rejected {
+        background: #faeeee;
+        color: #a65353;
+      }
+
+      .quick-list {
+        display: grid;
+        gap: 16px;
+      }
+
+      .quick-item {
+        display: flex;
+        gap: 12px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .quick-item:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: var(--teal);
+        margin-top: 5px;
+        flex-shrink: 0;
+      }
+
+      .quick-item strong {
+        display: block;
+        color: var(--navy);
+        font-size: 12px;
+        margin-bottom: 5px;
+      }
+
+      .quick-item small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        line-height: 1.5;
+        margin-bottom: 6px;
+      }
+
+      .notice {
+        padding: 13px 15px;
+        border-radius: 9px;
+        background: #f0f5f3;
+        color: #58746f;
+        font-size: 11px;
+        line-height: 1.6;
+        margin-top: 5px;
+      }
+
+      @media (max-width: 900px) {
+        .sidebar {
+          width: 200px;
+        }
+        .main {
+          padding: 25px;
+        }
+        .cards {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .content-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @media (max-width: 640px) {
+        .layout {
+          display: block;
+        }
+        .sidebar {
+          width: 100%;
+          padding: 17px;
+        }
+        .brand {
+          padding: 0 8px 17px;
+        }
+        .side-label,
+        .side-bottom {
+          display: none;
+        }
+        .nav {
+          display: flex;
+          overflow-x: auto;
+        }
+        .nav a {
+          white-space: nowrap;
+        }
+        .main {
+          padding: 22px 16px;
+        }
+        .profile-name {
+          display: none;
+        }
+        .cards {
+          gap: 10px;
+        }
+        .stat {
+          padding: 15px;
+        }
+        .stat-value {
+          font-size: 23px;
+        }
+      }
+
+      /* ---- extra responsive + status rules ---- */
+      .rescheduled { background: #eef3fb; color: #3f5f94; }
+      .status.rescheduled { background: #eef3fb; color: #3f5f94; }
+      .tr-empty { color: var(--muted); }
+      @media (max-width: 640px) {
+        h1 { font-size: 23px; }
+        .topbar { gap: 10px; margin-bottom: 24px; }
+        .panel { padding: 16px; }
+        .actions { flex-wrap: wrap; }
+      }
+      @media (max-width: 420px) {
+        .main { padding: 20px 14px 32px; }
+        .cards { grid-template-columns: 1fr !important; }
+        .nav a { padding: 10px 11px; font-size: 12px; }
+        .brand { font-size: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="layout">
+      
+      <aside class="sidebar">
+        <a href="index.html" class="brand"> Medi<span>Core</span> </a>
+        <div class="side-label">Patient Workspace</div>
+        <nav class="nav">
+          <a href="patient-dashboard.html" class="active">Dashboard</a>
+          <a href="patient-appointments.html">Appointments</a>
+          <a href="patient-medical-history.html">Medical History</a>
+          <a href="patient-prescriptions.html">Prescriptions</a>
+          <a href="patient-upload-documents.html">Upload Documents</a>
+        </nav>
+        <div class="side-bottom">
+          MediCore HMS
+          <a href="login.html">↗ Log out</a>
+        </div>
+      </aside>
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <div class="eyebrow">Patient Portal</div>
+            <div class="welcome">A simpler way to manage healthcare</div>
+          </div>
+          <div class="profile">
+            <div class="avatar">A</div>
+            <div class="profile-name">
+              <strong>Ahsanul Alam</strong>
+              <small>Patient Account</small>
+            </div>
+          </div>
+        </header>
+        <section>
+          <h1 id="greeting">Good morning, Ahsanul</h1>
+          <p class="subtitle">
+            Here is an overview of your healthcare activity.
+          </p>
+        </section>
+        <section class="cards">
+          <div class="stat">
+            <div class="stat-label">Total Appointments</div>
+            <div class="stat-value" id="statTotal">—</div>
+            <div class="stat-note">Your appointment records</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Upcoming Appointments</div>
+            <div class="stat-value" id="statUpcoming">—</div>
+            <div class="stat-note">Scheduled visits</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Medical Records</div>
+            <div class="stat-value" id="statRecords">—</div>
+            <div class="stat-note">Available history entries</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Prescriptions</div>
+            <div class="stat-value" id="statRx">—</div>
+            <div class="stat-note">Doctor-issued records</div>
+          </div>
+        </section>
+        <div class="content-grid">
+          
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Recent Appointments</h2>
+              <a href="patient-appointments.html" class="link">View all →</a>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Doctor</th>
+                    <th>Date</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recentRows">
+                  <tr><td colspan="4">Loading appointments...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Quick Access</h2>
+            </div>
+            <div class="quick-list">
+              <div class="quick-item">
+                <div class="dot"></div>
+                <div>
+                  <strong>Appointment Records</strong>
+                  <small
+                    >Review your appointment requests and their current
+                    status.</small
+                  >
+                  <a href="patient-appointments.html" class="link"
+                    >Open appointments →</a
+                  >
+                </div>
+              </div>
+              <div class="quick-item">
+                <div class="dot"></div>
+                <div>
+                  <strong>Medical History</strong>
+                  <small>View recorded medical information in one place.</small>
+                  <a href="patient-medical-history.html" class="link"
+                    >View history →</a
+                  >
+                </div>
+              </div>
+              <div class="quick-item">
+                <div class="dot"></div>
+                <div>
+                  <strong>Prescriptions</strong>
+                  <small>Access prescriptions issued by your doctor.</small>
+                  <a href="patient-prescriptions.html" class="link"
+                    >View prescriptions →</a
+                  >
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+        <div class="notice">
+          Your dashboard is loaded from the MediCore database and reflects your
+          own appointment, prescription and medical history records.
+        </div>
+      </main>
+    </div>
+  <script src="common.js"></script>
+    <script>
+      (async function () {
+        const { user } = MediCore.requireRole("patient");
+        MediCore.fillProfile(user.first_name + " " + (user.last_name || ""));
+
+        const h = new Date().getHours();
+        const g = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
+        document.getElementById("greeting").textContent = g + ", " + user.first_name;
+
+        const body = document.getElementById("recentRows");
+        try {
+          const [ap, rx, mh] = await Promise.all([
+            MediCore.api("/api/patient/appointments"),
+            MediCore.api("/api/patient/prescriptions"),
+            MediCore.api("/api/patient/medical-history"),
+          ]);
+          const list = ap.appointments;
+          const today = MediCore.todayISO();
+          const upcoming = list.filter(
+            (a) => a.status !== "Rejected" && a.appointment_date >= today
+          ).length;
+
+          document.getElementById("statTotal").textContent = MediCore.pad(list.length);
+          document.getElementById("statUpcoming").textContent = MediCore.pad(upcoming);
+          document.getElementById("statRecords").textContent = MediCore.pad(mh.history.length);
+          document.getElementById("statRx").textContent = MediCore.pad(rx.count);
+
+          if (!list.length) {
+            MediCore.messageRow(body, 4, "No appointments yet. Open Appointments to request one.");
+            return;
+          }
+          body.replaceChildren();
+          list.slice(0, 3).forEach((a) =>
+            body.appendChild(
+              MediCore.tr([
+                a.doctor_name,
+                MediCore.fmtDate(a.appointment_date),
+                a.doctor_speciality,
+                MediCore.statusBadge(a.status),
+              ])
+            )
+          );
+        } catch (e) {
+          MediCore.messageRow(body, 4, e.message);
+        }
+      })();
+    </script>
+  </body>
+</html>

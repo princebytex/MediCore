@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MediCore | Appointments</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: #fafbf9;
+        color: #344456;
+        min-height: 100vh;
+      }
+
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: 225px;
+        background: #20384f;
+        padding: 30px 18px;
+        display: flex;
+        flex-direction: column;
+        z-index: 10;
+        overflow-y: auto;
+      }
+
+      .logo {
+        font-size: 23px;
+        font-weight: 700;
+        color: white;
+        text-decoration: none;
+        padding: 0 10px;
+        margin-bottom: 48px;
+      }
+
+      .logo span {
+        color: #77aaa3;
+      }
+
+      .menu-label {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        color: #91a3b4;
+        padding: 0 12px;
+        margin-bottom: 13px;
+      }
+
+      .nav a {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        text-decoration: none;
+        color: #c3ced8;
+        font-size: 13px;
+        padding: 12px;
+        margin: 4px 0;
+        border-radius: 7px;
+      }
+
+      .nav a:hover,
+      .nav a.active {
+        background: #304d65;
+        color: white;
+      }
+
+      .nav a.active {
+        border-left: 3px solid #77aaa3;
+        padding-left: 9px;
+      }
+
+      .dot {
+        height: 7px;
+        width: 7px;
+        border: 1.5px solid currentColor;
+        border-radius: 2px;
+        flex-shrink: 0;
+      }
+
+      .logout {
+        margin-top: auto;
+        border-top: 1px solid #3a5267;
+        padding-top: 14px;
+      }
+
+      .logout a {
+        color: #c3ced8;
+        text-decoration: none;
+        font-size: 13px;
+        padding: 10px 12px;
+        display: block;
+      }
+
+      .main {
+        margin-left: 225px;
+        padding: 38px 42px;
+        max-width: 1550px;
+        min-width: 0;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        padding-bottom: 24px;
+        border-bottom: 1px solid #e8edf0;
+        margin-bottom: 25px;
+      }
+
+      h1 {
+        font-size: 24px;
+        color: #20384f;
+        letter-spacing: -0.5px;
+      }
+
+      .subtitle {
+        font-size: 12px;
+        color: #8794a1;
+        margin-top: 6px;
+      }
+
+      .admin-tag {
+        background: white;
+        border: 1px solid #e8edf0;
+        border-radius: 7px;
+        padding: 10px 15px;
+        color: #526779;
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 15px;
+        margin-bottom: 24px;
+      }
+
+      .summary-item {
+        background: white;
+        border: 1px solid #e7ece9;
+        border-radius: 8px;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .summary-item span {
+        font-size: 12px;
+        color: #82908e;
+      }
+
+      .summary-item strong {
+        font-size: 23px;
+        color: #20384f;
+      }
+
+      .panel {
+        background: white;
+        border: 1px solid #e9eef1;
+        border-radius: 9px;
+        overflow: hidden;
+      }
+
+      .panel-head {
+        padding: 22px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        border-bottom: 1px solid #edf1ef;
+      }
+
+      .panel-head h2,
+      .notifications h2 {
+        font-size: 15px;
+        color: #20384f;
+      }
+
+      .search {
+        width: 250px;
+        max-width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #dfe7e4;
+        border-radius: 6px;
+        outline: none;
+        font: 12px "DM Sans";
+      }
+
+      .search:focus {
+        border-color: #4b827e;
+      }
+
+      .table-wrap {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        min-width: 1050px;
+      }
+
+      th {
+        text-align: left;
+        background: #f8faf9;
+        color: #78868f;
+        font-size: 10px;
+        font-weight: 600;
+        padding: 14px;
+        white-space: nowrap;
+      }
+
+      td {
+        padding: 15px 13px;
+        border-bottom: 1px solid #edf1ef;
+        color: #536271;
+        font-size: 11px;
+        vertical-align: middle;
+        line-height: 1.6;
+      }
+
+      tr:last-child td {
+        border-bottom: 0;
+      }
+
+      .id {
+        color: #20384f;
+        font-weight: 700;
+      }
+
+      .status {
+        display: inline-block;
+        padding: 5px 9px;
+        border-radius: 4px;
+        font-size: 10px;
+        font-weight: 600;
+        white-space: nowrap;
+      }
+
+      .pending {
+        background: #fff5e5;
+        color: #a87525;
+      }
+
+      .approved,
+      .available {
+        background: #eaf5ef;
+        color: #3e8061;
+      }
+
+      .rejected,
+      .unavailable {
+        background: #fbeeee;
+        color: #b75c5c;
+      }
+
+      .rescheduled {
+        background: #edf1f8;
+        color: #526b91;
+      }
+
+      .action-btn {
+        border: 0;
+        border-radius: 5px;
+        padding: 7px 9px;
+        font: 600 10px "DM Sans";
+        cursor: pointer;
+        margin: 2px;
+        white-space: nowrap;
+      }
+
+      .reschedule-btn {
+        background: #eaf3f1;
+        color: #477a75;
+      }
+
+      .notify-btn {
+        background: #edf1f8;
+        color: #526b91;
+      }
+
+      .status-select {
+        padding: 7px 8px;
+        border: 1px solid #dfe7e4;
+        border-radius: 5px;
+        font: 11px "DM Sans";
+        color: #526779;
+        background: white;
+        outline: none;
+        margin: 2px;
+        max-width: 125px;
+      }
+
+      .warning {
+        display: block;
+        margin-top: 5px;
+        color: #b75c5c;
+        font-size: 10px;
+        max-width: 160px;
+      }
+
+      .note {
+        font-size: 11px;
+        color: #8794a1;
+        margin: 16px 22px;
+        line-height: 1.7;
+      }
+
+      .notifications {
+        margin-top: 24px;
+        background: white;
+        border: 1px solid #e9eef1;
+        border-radius: 9px;
+        padding: 22px;
+      }
+
+      .notifications h2 {
+        margin-bottom: 12px;
+      }
+
+      .notification-item {
+        font-size: 12px;
+        color: #536271;
+        padding: 13px 0;
+        border-bottom: 1px solid #edf1ef;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+      }
+
+      .notification-item:last-child {
+        border: 0;
+      }
+
+      .empty {
+        font-size: 12px;
+        color: #8794a1;
+        padding: 15px 0;
+      }
+
+      .loading {
+        text-align: center;
+        padding: 35px 15px;
+        color: #8794a1;
+        font-size: 12px;
+      }
+
+      .error-message {
+        color: #b75c5c;
+        font-size: 12px;
+        padding: 18px;
+        line-height: 1.6;
+      }
+
+      .refresh-btn {
+        border: 0;
+        border-radius: 5px;
+        background: #20384f;
+        color: white;
+        padding: 9px 13px;
+        font: 600 11px "DM Sans";
+        cursor: pointer;
+      }
+
+      .refresh-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .table-tools {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: auto;
+      }
+
+      @media (max-width: 1100px) {
+        .main {
+          padding: 30px 25px;
+        }
+
+        .summary {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media (max-width: 750px) {
+        .sidebar {
+          position: relative;
+          width: 100%;
+          padding: 18px;
+        }
+
+        .logo {
+          display: inline-block;
+          margin-bottom: 17px;
+        }
+
+        .menu-label {
+          display: none;
+        }
+
+        .nav {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 5px;
+        }
+
+        .nav a {
+          font-size: 11px;
+          padding: 9px;
+          margin: 0;
+        }
+
+        .logout {
+          margin-top: 12px;
+          padding-top: 8px;
+        }
+
+        .logout a {
+          padding-left: 9px;
+        }
+
+        .main {
+          margin: 0;
+          padding: 25px 18px;
+        }
+
+        .topbar {
+          align-items: flex-start;
+        }
+
+        h1 {
+          font-size: 21px;
+        }
+
+        .admin-tag {
+          font-size: 10px;
+          padding: 9px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .main {
+          padding: 22px 13px;
+        }
+
+        .topbar {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .admin-tag {
+          align-self: flex-start;
+        }
+
+        .summary {
+          gap: 10px;
+        }
+
+        .summary-item {
+          padding: 14px;
+        }
+
+        .summary-item span {
+          font-size: 11px;
+        }
+
+        .summary-item strong {
+          font-size: 20px;
+        }
+
+        .panel-head {
+          align-items: stretch;
+          flex-direction: column;
+          padding: 17px;
+        }
+
+        .table-tools {
+          width: 100%;
+        }
+
+        .search {
+          flex: 1;
+          width: 100%;
+          min-width: 0;
+        }
+
+        .notifications {
+          padding: 17px;
+        }
+
+        .note {
+          margin: 14px 17px;
+        }
+      }
+
+      @media (max-width: 350px) {
+        .summary {
+          grid-template-columns: 1fr;
+        }
+
+        .nav a {
+          font-size: 10px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <aside class="sidebar">
+      <a href="admin-dashboard.html" class="logo"> Medi<span>Core</span> </a>
+
+      <p class="menu-label">MAIN MENU</p>
+
+      <nav class="nav">
+        <a href="admin-dashboard.html"> <span class="dot"></span>Dashboard </a>
+
+        <a href="admin-patients.html"> <span class="dot"></span>Patients </a>
+
+        <a href="admin-doctors.html"> <span class="dot"></span>Doctors </a>
+
+        <a href="admin-appointments.html" class="active">
+          <span class="dot"></span>Appointments
+        </a>
+      </nav>
+
+      <div class="logout">
+        <a href="#" id="logoutLink">← Logout</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Appointments</h1>
+          <p class="subtitle">
+            Monitor appointment records and manage schedule changes.
+          </p>
+        </div>
+
+        <div class="admin-tag" id="adminName">Administrator</div>
+      </header>
+
+      <section class="summary">
+        <div class="summary-item">
+          <span>Total Records</span>
+          <strong id="totalCount">0</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>Pending</span>
+          <strong id="pendingCount">0</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>Approved</span>
+          <strong id="approvedCount">0</strong>
+        </div>
+
+        <div class="summary-item">
+          <span>Rejected</span>
+          <strong id="rejectedCount">0</strong>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Appointment Records</h2>
+
+          <div class="table-tools">
+            <input
+              type="search"
+              class="search"
+              id="search"
+              placeholder="Search appointments..."
+            />
+
+            <button class="refresh-btn" id="refreshBtn" type="button">
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table id="appointmentTable">
+            <thead>
+              <tr>
+                <th>APPOINTMENT ID</th>
+                <th>PATIENT</th>
+                <th>DOCTOR</th>
+                <th>DATE & TIME</th>
+                <th>STATUS</th>
+                <th>DOCTOR AVAILABILITY</th>
+                <th>ADMIN ACTION</th>
+              </tr>
+            </thead>
+
+            <tbody id="appointmentBody">
+              <tr>
+                <td colspan="7" class="loading">Loading appointments...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="note">
+          Appointment records are loaded from MySQL. Rescheduling and status
+          changes are saved to the database. Notification messages are stored in
+          the notification log; actual SMS or email delivery is not enabled.
+        </p>
+      </section>
+
+      <section class="notifications">
+        <h2>Notification Log</h2>
+
+        <div id="notificationList">
+          <p class="empty">Loading notification history...</p>
+        </div>
+      </section>
+    </main>
+
+    <script src="common.js"></script>
+    <script>
+      // --------------------------------------------------
+      // CONFIGURATION
+      // --------------------------------------------------
+
+      const API_URL = window.MEDICORE_API;
+
+      // --------------------------------------------------
+      // AUTHENTICATION
+      // --------------------------------------------------
+
+      function getStoredValue(key) {
+        return localStorage.getItem(key) || sessionStorage.getItem(key);
+      }
+
+      const userData = getStoredValue("medicore_user");
+      const token = getStoredValue("medicore_token");
+
+      if (!userData || !token) {
+        window.location.replace("login.html");
+        throw new Error("Authentication required.");
+      }
+
+      let currentUser;
+
+      try {
+        currentUser = JSON.parse(userData);
+      } catch (error) {
+        localStorage.removeItem("medicore_user");
+        localStorage.removeItem("medicore_token");
+        sessionStorage.removeItem("medicore_user");
+        sessionStorage.removeItem("medicore_token");
+
+        window.location.replace("login.html");
+        throw new Error("Invalid user session.");
+      }
+
+      if (currentUser.role !== "admin") {
+        alert("Access denied. Administrator account required.");
+        window.location.replace("login.html");
+        throw new Error("Admin access required.");
+      }
+
+      document.getElementById("adminName").textContent =
+        `${currentUser.first_name || ""} ${currentUser.last_name || ""}`.trim() ||
+        "Administrator";
+
+      // --------------------------------------------------
+      // LOGOUT
+      // --------------------------------------------------
+
+      document
+        .getElementById("logoutLink")
+        .addEventListener("click", function (e) {
+          e.preventDefault();
+
+          localStorage.removeItem("medicore_token");
+          localStorage.removeItem("medicore_user");
+
+          sessionStorage.removeItem("medicore_token");
+          sessionStorage.removeItem("medicore_user");
+
+          window.location.replace("login.html");
+        });
+
+      // --------------------------------------------------
+      // API HELPER
+      // --------------------------------------------------
+
+      async function apiRequest(endpoint, options = {}) {
+        const response = await fetch(`${API_URL}${endpoint}`, {
+          ...options,
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+            ...(options.headers || {}),
+          },
+        });
+
+        let data;
+
+        try {
+          data = await response.json();
+        } catch {
+          throw new Error("Invalid server response.");
+        }
+
+        if (response.status === 401) {
+          localStorage.removeItem("medicore_token");
+          localStorage.removeItem("medicore_user");
+
+          sessionStorage.removeItem("medicore_token");
+          sessionStorage.removeItem("medicore_user");
+
+          alert("Your session has expired. Please login again.");
+          window.location.replace("login.html");
+
+          throw new Error("Session expired.");
+        }
+
+        if (!response.ok) {
+          throw new Error(data.message || "Request failed.");
+        }
+
+        return data;
+      }
+
+      // --------------------------------------------------
+      // ELEMENTS
+      // --------------------------------------------------
+
+      const appointmentBody = document.getElementById("appointmentBody");
+
+      const searchInput = document.getElementById("search");
+
+      const refreshBtn = document.getElementById("refreshBtn");
+
+      let appointments = [];
+
+      // --------------------------------------------------
+      // HELPERS
+      // --------------------------------------------------
+
+      function formatDate(dateString) {
+        if (!dateString) return "-";
+
+        const parts = String(dateString).split("-");
+
+        if (parts.length !== 3) return dateString;
+
+        const date = new Date(
+          Number(parts[0]),
+          Number(parts[1]) - 1,
+          Number(parts[2]),
+        );
+
+        return date.toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
+
+      function statusClass(status) {
+        return String(status || "Pending").toLowerCase();
+      }
+
+      function createCell(text, className = "") {
+        const td = document.createElement("td");
+        td.textContent = text ?? "";
+
+        if (className) {
+          td.className = className;
+        }
+
+        return td;
+      }
+
+      function createStatusBadge(status) {
+        const badge = document.createElement("span");
+
+        badge.className = `status ${statusClass(status)}`;
+        badge.textContent = status || "Pending";
+
+        return badge;
+      }
+
+      // --------------------------------------------------
+      // LOAD APPOINTMENTS FROM MYSQL
+      // --------------------------------------------------
+
+      async function loadAppointments() {
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "Loading...";
+
+        appointmentBody.innerHTML = `
+        <tr>
+          <td colspan="7" class="loading">
+            Loading appointments...
+          </td>
+        </tr>
+      `;
+
+        try {
+          const data = await apiRequest("/api/admin/appointments");
+
+          appointments = data.appointments || [];
+
+          updateSummary();
+          renderAppointments();
+        } catch (error) {
+          console.error("Appointment loading error:", error);
+
+          appointmentBody.innerHTML = "";
+
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+
+          cell.colSpan = 7;
+          cell.className = "error-message";
+          cell.textContent = error.message;
+
+          row.appendChild(cell);
+          appointmentBody.appendChild(row);
+        } finally {
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = "Refresh";
+        }
+      }
+
+      // --------------------------------------------------
+      // SUMMARY
+      // --------------------------------------------------
+
+      function updateSummary() {
+        const counts = {
+          Pending: 0,
+          Approved: 0,
+          Rejected: 0,
+          Rescheduled: 0,
+        };
+
+        appointments.forEach((appointment) => {
+          const status = appointment.status;
+
+          if (counts[status] !== undefined) {
+            counts[status]++;
+          }
+        });
+
+        document.getElementById("totalCount").textContent = appointments.length;
+
+        document.getElementById("pendingCount").textContent = counts.Pending;
+
+        document.getElementById("approvedCount").textContent = counts.Approved;
+
+        document.getElementById("rejectedCount").textContent = counts.Rejected;
+      }
+
+      // --------------------------------------------------
+      // RENDER APPOINTMENTS
+      // --------------------------------------------------
+
+      function renderAppointments() {
+        const query = searchInput.value.trim().toLowerCase();
+
+        const filtered = appointments.filter((appointment) => {
+          const searchable = [
+            appointment.id,
+            appointment.patient_name,
+            appointment.patient_email,
+            appointment.doctor_name,
+            appointment.status,
+            appointment.appointment_date,
+            appointment.appointment_time,
+          ]
+            .join(" ")
+            .toLowerCase();
+
+          return searchable.includes(query);
+        });
+
+        appointmentBody.innerHTML = "";
+
+        if (filtered.length === 0) {
+          const row = document.createElement("tr");
+          const cell = document.createElement("td");
+
+          cell.colSpan = 7;
+          cell.className = "loading";
+          cell.textContent = appointments.length
+            ? "No matching appointments found."
+            : "No appointment records found.";
+
+          row.appendChild(cell);
+          appointmentBody.appendChild(row);
+
+          return;
+        }
+
+        filtered.forEach((appointment) => {
+          const row = document.createElement("tr");
+
+          const patientName =
+            appointment.patient_name?.trim() || "Unknown Patient";
+
+          const doctorName = appointment.doctor_name || "Unknown Doctor";
+
+          const appointmentId = appointment.id;
+
+          // Appointment ID
+          row.appendChild(
+            createCell(`APT-${String(appointmentId).padStart(3, "0")}`, "id"),
+          );
+
+          // Patient
+          const patientCell = createCell(patientName);
+
+          if (appointment.patient_email) {
+            const email = document.createElement("span");
+
+            email.className = "warning";
+            email.textContent = appointment.patient_email;
+
+            patientCell.appendChild(email);
+          }
+
+          row.appendChild(patientCell);
+
+          // Doctor
+          const doctorCell = createCell(doctorName);
+
+          if (appointment.doctor_speciality) {
+            const speciality = document.createElement("span");
+
+            speciality.className = "warning";
+            speciality.style.color = "#8794a1";
+            speciality.textContent = appointment.doctor_speciality;
+
+            doctorCell.appendChild(speciality);
+          }
+
+          row.appendChild(doctorCell);
+
+          // Date and time
+          row.appendChild(
+            createCell(
+              `${formatDate(appointment.appointment_date)} · ${appointment.appointment_time}`,
+            ),
+          );
+
+          // Status
+          const statusCell = document.createElement("td");
+          statusCell.appendChild(createStatusBadge(appointment.status));
+          row.appendChild(statusCell);
+
+          // Doctor availability
+          const availabilityCell = document.createElement("td");
+
+          const isAvailable = Number(appointment.doctor_is_available) === 1;
+
+          const availabilityBadge = document.createElement("span");
+
+          availabilityBadge.className = isAvailable
+            ? "status available"
+            : "status unavailable";
+
+          availabilityBadge.textContent = isAvailable
+            ? "Available"
+            : "Unavailable";
+
+          availabilityCell.appendChild(availabilityBadge);
+
+          if (!isAvailable && appointment.availability_reason) {
+            const reason = document.createElement("span");
+
+            reason.className = "warning";
+            reason.textContent = appointment.availability_reason;
+
+            availabilityCell.appendChild(reason);
+          }
+
+          row.appendChild(availabilityCell);
+
+          // Actions
+          const actionsCell = document.createElement("td");
+
+          const rescheduleButton = document.createElement("button");
+
+          rescheduleButton.type = "button";
+          rescheduleButton.className = "action-btn reschedule-btn";
+          rescheduleButton.textContent = "Reschedule";
+
+          rescheduleButton.addEventListener("click", () => {
+            rescheduleAppointment(appointment);
+          });
+
+          actionsCell.appendChild(rescheduleButton);
+
+          const notifyButton = document.createElement("button");
+
+          notifyButton.type = "button";
+          notifyButton.className = "action-btn notify-btn";
+          notifyButton.textContent = "Notify Patient";
+
+          notifyButton.addEventListener("click", () => {
+            notifyPatient(appointment);
+          });
+
+          actionsCell.appendChild(notifyButton);
+
+          const statusSelect = document.createElement("select");
+
+          statusSelect.className = "status-select";
+          statusSelect.setAttribute(
+            "aria-label",
+            `Change status for appointment ${appointmentId}`,
+          );
+
+          ["Pending", "Approved", "Rejected", "Rescheduled"].forEach(
+            (status) => {
+              const option = document.createElement("option");
+
+              option.value = status;
+              option.textContent = status;
+              option.selected = status === appointment.status;
+
+              statusSelect.appendChild(option);
+            },
+          );
+
+          statusSelect.addEventListener("change", async () => {
+            await updateAppointmentStatus(appointment, statusSelect.value);
+          });
+
+          actionsCell.appendChild(statusSelect);
+
+          row.appendChild(actionsCell);
+
+          appointmentBody.appendChild(row);
+        });
+      }
+
+      // --------------------------------------------------
+      // UPDATE APPOINTMENT STATUS
+      // --------------------------------------------------
+
+      async function updateAppointmentStatus(appointment, newStatus) {
+        try {
+          await apiRequest(`/api/admin/appointments/${appointment.id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+              appointment_date: appointment.appointment_date,
+              appointment_time: appointment.appointment_time,
+              status: newStatus,
+            }),
+          });
+
+          alert("Appointment status updated successfully.");
+
+          await loadAppointments();
+        } catch (error) {
+          alert(error.message);
+          await loadAppointments();
+        }
+      }
+
+      // --------------------------------------------------
+      // RESCHEDULE APPOINTMENT
+      // --------------------------------------------------
+
+      async function rescheduleAppointment(appointment) {
+        const date = prompt(
+          "Enter new appointment date (YYYY-MM-DD):",
+          appointment.appointment_date,
+        );
+
+        if (date === null) return;
+
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) {
+          alert("Please enter the date in YYYY-MM-DD format.");
+          return;
+        }
+
+        const time = prompt(
+          "Enter new appointment time:",
+          appointment.appointment_time,
+        );
+
+        if (time === null) return;
+
+        if (!time.trim()) {
+          alert("Please enter a valid appointment time.");
+          return;
+        }
+
+        try {
+          await apiRequest(`/api/admin/appointments/${appointment.id}`, {
+            method: "PUT",
+            body: JSON.stringify({
+              appointment_date: date.trim(),
+              appointment_time: time.trim(),
+              status: "Rescheduled",
+            }),
+          });
+
+          alert("Appointment rescheduled successfully.");
+
+          await loadAppointments();
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+
+      // --------------------------------------------------
+      // SAVE NOTIFICATION
+      // --------------------------------------------------
+
+      async function notifyPatient(appointment) {
+        const patientName = appointment.patient_name || "Patient";
+
+        const message = prompt(
+          `Write a notification message for ${patientName}:`,
+          `Your appointment (APT-${String(appointment.id).padStart(3, "0")}) is scheduled for ${formatDate(appointment.appointment_date)} at ${appointment.appointment_time}.`,
+        );
+
+        if (message === null) return;
+
+        if (!message.trim()) {
+          alert("Please enter a notification message.");
+          return;
+        }
+
+        try {
+          await apiRequest(
+            `/api/admin/appointments/${appointment.id}/notifications`,
+            {
+              method: "POST",
+              body: JSON.stringify({
+                message: message.trim(),
+              }),
+            },
+          );
+
+          alert(
+            "Notification message saved successfully. It has not been delivered to the patient.",
+          );
+
+          await loadNotifications();
+        } catch (error) {
+          alert(error.message);
+        }
+      }
+
+      // --------------------------------------------------
+      // LOAD NOTIFICATION HISTORY
+      // --------------------------------------------------
+
+      async function loadNotifications() {
+        const list = document.getElementById("notificationList");
+
+        try {
+          const data = await apiRequest("/api/admin/notifications");
+
+          const logs = data.notifications || [];
+
+          list.innerHTML = "";
+
+          if (logs.length === 0) {
+            const empty = document.createElement("p");
+
+            empty.className = "empty";
+            empty.textContent =
+              "No notification messages have been prepared yet.";
+
+            list.appendChild(empty);
+            return;
+          }
+
+          logs.forEach((item) => {
+            const wrapper = document.createElement("div");
+
+            wrapper.className = "notification-item";
+
+            const heading = document.createElement("strong");
+
+            heading.textContent = `APT-${String(item.appointment_id).padStart(3, "0")} · ${item.patient_name || "Patient"}`;
+
+            const message = document.createElement("p");
+
+            message.textContent = item.message;
+
+            const time = document.createElement("span");
+
+            time.className = "empty";
+            time.textContent = item.created_at
+              ? new Date(item.created_at).toLocaleString()
+              : "";
+
+            wrapper.appendChild(heading);
+            wrapper.appendChild(message);
+            wrapper.appendChild(time);
+
+            list.appendChild(wrapper);
+          });
+        } catch (error) {
+          console.error("Notification loading error:", error);
+
+          list.innerHTML = "";
+
+          const message = document.createElement("p");
+
+          message.className = "error-message";
+          message.textContent = error.message;
+
+          list.appendChild(message);
+        }
+      }
+
+      // --------------------------------------------------
+      // SEARCH
+      // --------------------------------------------------
+
+      searchInput.addEventListener("input", renderAppointments);
+
+      // --------------------------------------------------
+      // REFRESH
+      // --------------------------------------------------
+
+      refreshBtn.addEventListener("click", async () => {
+        await loadAppointments();
+        await loadNotifications();
+      });
+
+      // --------------------------------------------------
+      // INITIAL LOAD
+      // --------------------------------------------------
+
+      async function initializePage() {
+        await loadAppointments();
+        await loadNotifications();
+      }
+
+      initializePage();
+    </script>
+  </body>
+</html>
