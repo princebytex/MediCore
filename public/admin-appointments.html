@@ -623,7 +623,7 @@
         <p class="note">
           Appointment records are loaded from MySQL. Rescheduling and status
           changes are saved to the database. Notification messages are stored in
-          the notification log; actual SMS or email delivery is not enabled.
+          the selected patient's MediCore dashboard. This is an in-app notification; SMS and email are not enabled.
         </p>
       </section>
 
@@ -1161,9 +1161,7 @@
             },
           );
 
-          alert(
-            "Notification message saved successfully. It has not been delivered to the patient.",
-          );
+          alert("Notification delivered to the patient's MediCore dashboard successfully.");
 
           await loadNotifications();
         } catch (error) {
